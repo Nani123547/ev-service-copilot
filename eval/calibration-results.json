@@ -1,0 +1,363 @@
+{
+  "measured_at": "2026-11-25T17:21:40.562413+00:00",
+  "dataset_sha256": "76cc53e59b0c562dfbc7ed408d869947bccc02f1d5e8b811057124930fbb5381",
+  "index_manifest_sha256": "ee3c22e700edff03f668076b8a75471ac2cd1892ab68e96b2df02525bb77cfed",
+  "thresholds": {
+    "semantic": 0.32,
+    "rerank": 0.0
+  },
+  "python": "3.12.10",
+  "packages": {
+    "sentence-transformers": "5.7.0",
+    "numpy": "2.5.5",
+    "rank-bm25": "0.2.2"
+  },
+  "scope": "Retrieval and pre-generation abstention only. No answer-quality or live Groq test.",
+  "metrics": {
+    "in_scope": 3,
+    "out_of_scope": 3,
+    "top1_hits": 3,
+    "top5_hits": 3,
+    "top1_hit_rate": 1.0,
+    "top5_hit_rate": 1.0,
+    "out_of_scope_fallbacks": 3,
+    "out_of_scope_fallback_rate": 1.0,
+    "in_scope_false_fallbacks": 1,
+    "in_scope_false_fallback_rate": 0.3333333333333333
+  },
+  "details": [
+    {
+      "id": "cal-in-1",
+      "question": "What maintenance does an electric car electrical system usually need?",
+      "expected": [
+        [
+          "doe-consumers",
+          8
+        ]
+      ],
+      "retrieved": [
+        [
+          "doe-consumers",
+          8
+        ],
+        [
+          "doe-consumers",
+          14
+        ],
+        [
+          "doe-consumers",
+          3
+        ],
+        [
+          "doe-consumers",
+          15
+        ],
+        [
+          "doe-consumers",
+          4
+        ]
+      ],
+      "top1": true,
+      "top5": true,
+      "abstained": false,
+      "scores": [
+        {
+          "semantic": 0.57611,
+          "rerank": 6.09776
+        },
+        {
+          "semantic": 0.35449,
+          "rerank": -2.15261
+        },
+        {
+          "semantic": 0.43587,
+          "rerank": -3.80758
+        },
+        {
+          "semantic": 0.46276,
+          "rerank": -3.88477
+        },
+        {
+          "semantic": 0.46414,
+          "rerank": -4.60844
+        }
+      ],
+      "latency_ms": 1001.18
+    },
+    {
+      "id": "cal-in-2",
+      "question": "Should a home charger be checked for wear?",
+      "expected": [
+        [
+          "doe-consumers",
+          15
+        ]
+      ],
+      "retrieved": [
+        [
+          "doe-consumers",
+          15
+        ],
+        [
+          "doe-consumers",
+          14
+        ],
+        [
+          "doe-consumers",
+          9
+        ],
+        [
+          "doe-consumers",
+          12
+        ],
+        [
+          "doe-consumers",
+          6
+        ]
+      ],
+      "top1": true,
+      "top5": true,
+      "abstained": true,
+      "scores": [
+        {
+          "semantic": 0.28528,
+          "rerank": -0.08516
+        },
+        {
+          "semantic": 0.37779,
+          "rerank": -3.42193
+        },
+        {
+          "semantic": 0.26834,
+          "rerank": -8.51497
+        },
+        {
+          "semantic": 0.29782,
+          "rerank": -8.68772
+        },
+        {
+          "semantic": 0.28608,
+          "rerank": -9.38104
+        }
+      ],
+      "latency_ms": 999.1
+    },
+    {
+      "id": "cal-in-3",
+      "question": "Can seat heaters reduce driving range?",
+      "expected": [
+        [
+          "doe-consumers",
+          5
+        ]
+      ],
+      "retrieved": [
+        [
+          "doe-consumers",
+          5
+        ],
+        [
+          "doe-consumers",
+          7
+        ],
+        [
+          "doe-consumers",
+          4
+        ],
+        [
+          "doe-consumers",
+          3
+        ],
+        [
+          "doe-consumers",
+          15
+        ]
+      ],
+      "top1": true,
+      "top5": true,
+      "abstained": false,
+      "scores": [
+        {
+          "semantic": 0.57325,
+          "rerank": 6.03933
+        },
+        {
+          "semantic": 0.31128,
+          "rerank": -5.69146
+        },
+        {
+          "semantic": 0.39091,
+          "rerank": -6.11917
+        },
+        {
+          "semantic": 0.40926,
+          "rerank": -7.07962
+        },
+        {
+          "semantic": 0.32764,
+          "rerank": -8.19705
+        }
+      ],
+      "latency_ms": 989.55
+    },
+    {
+      "id": "cal-out-1",
+      "question": "How do I configure a Kubernetes ingress controller?",
+      "expected": [],
+      "retrieved": [
+        [
+          "doe-consumers",
+          10
+        ],
+        [
+          "doe-consumers",
+          9
+        ],
+        [
+          "doe-consumers",
+          12
+        ],
+        [
+          "doe-consumers",
+          15
+        ],
+        [
+          "doe-consumers",
+          14
+        ]
+      ],
+      "top1": false,
+      "top5": false,
+      "abstained": true,
+      "scores": [
+        {
+          "semantic": 0.14442,
+          "rerank": -10.65125
+        },
+        {
+          "semantic": 0.1134,
+          "rerank": -11.09024
+        },
+        {
+          "semantic": 0.14567,
+          "rerank": -11.24285
+        },
+        {
+          "semantic": 0.12083,
+          "rerank": -11.2652
+        },
+        {
+          "semantic": 0.11299,
+          "rerank": -11.27782
+        }
+      ],
+      "latency_ms": 1169.03
+    },
+    {
+      "id": "cal-out-2",
+      "question": "Give me the wiring pinout for a BMW battery controller.",
+      "expected": [],
+      "retrieved": [
+        [
+          "doe-consumers",
+          9
+        ],
+        [
+          "doe-consumers",
+          10
+        ],
+        [
+          "doe-consumers",
+          4
+        ],
+        [
+          "doe-consumers",
+          1
+        ],
+        [
+          "doe-consumers",
+          2
+        ]
+      ],
+      "top1": false,
+      "top5": false,
+      "abstained": true,
+      "scores": [
+        {
+          "semantic": 0.19959,
+          "rerank": -9.77554
+        },
+        {
+          "semantic": 0.34571,
+          "rerank": -9.84179
+        },
+        {
+          "semantic": 0.23565,
+          "rerank": -10.97712
+        },
+        {
+          "semantic": 0.36294,
+          "rerank": -11.01229
+        },
+        {
+          "semantic": 0.25558,
+          "rerank": -11.14142
+        }
+      ],
+      "latency_ms": 1490.51
+    },
+    {
+      "id": "cal-out-3",
+      "question": "What is the capital of Argentina?",
+      "expected": [],
+      "retrieved": [
+        [
+          "doe-consumers",
+          9
+        ],
+        [
+          "doe-consumers",
+          4
+        ],
+        [
+          "doe-consumers",
+          10
+        ],
+        [
+          "doe-consumers",
+          12
+        ],
+        [
+          "doe-consumers",
+          8
+        ]
+      ],
+      "top1": false,
+      "top5": false,
+      "abstained": true,
+      "scores": [
+        {
+          "semantic": 0.05062,
+          "rerank": -11.06285
+        },
+        {
+          "semantic": 0.13712,
+          "rerank": -11.08009
+        },
+        {
+          "semantic": 0.08689,
+          "rerank": -11.12379
+        },
+        {
+          "semantic": 0.06028,
+          "rerank": -11.13297
+        },
+        {
+          "semantic": 0.08045,
+          "rerank": -11.13545
+        }
+      ],
+      "latency_ms": 1012.6
+    }
+  ]
+}

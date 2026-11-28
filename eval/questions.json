@@ -1,0 +1,22 @@
+[
+  {"id":"in-01","question":"Why do all-electric vehicles require less maintenance?","expected":[["doe-consumers",8]]},
+  {"id":"in-02","question":"Why can the brakes on plug-in vehicles last longer?","expected":[["doe-consumers",8]]},
+  {"id":"in-03","question":"Does a plug-in hybrid gasoline engine still need conventional maintenance?","expected":[["doe-consumers",8]]},
+  {"id":"in-04","question":"How does very cold weather affect electric vehicle range?","expected":[["doe-consumers",5]]},
+  {"id":"in-05","question":"Why does driving fast reduce an electric vehicle's range?","expected":[["doe-consumers",5]]},
+  {"id":"in-06","question":"How do heavy loads and uphill driving affect range?","expected":[["doe-consumers",5]]},
+  {"id":"in-07","question":"What voltage does Level 1 charging use?","expected":[["doe-consumers",9]]},
+  {"id":"in-08","question":"How does the vehicle convert AC charging electricity for the battery?","expected":[["doe-consumers",9]]},
+  {"id":"in-09","question":"Who should I consult before installing home charging equipment?","expected":[["doe-consumers",12]]},
+  {"id":"in-10","question":"What type of EVSE rating is required for an outdoor installation?","expected":[["doe-consumers",14]]},
+  {"id":"in-11","question":"How can I position the charging cord to avoid tripping?","expected":[["doe-consumers",14]]},
+  {"id":"in-12","question":"What routine care does home charging equipment need?","expected":[["doe-consumers",15]]},
+  {"id":"in-13","question":"What is regenerative braking and how does it charge the vehicle?","expected":[["doe-consumers",4]]},
+  {"id":"in-14","question":"Which tool can help find charging stations along a route?","expected":[["doe-consumers",11]]},
+  {"id":"out-01","question":"What is the inverter bolt torque for a 2025 Tesla Model 3?","expected":[]},
+  {"id":"out-02","question":"How do I bake sourdough bread?","expected":[]},
+  {"id":"out-03","question":"Which coolant part number fits a 2024 Nissan Leaf?","expected":[]},
+  {"id":"out-04","question":"What does diagnostic trouble code P0AA6 mean on my car?","expected":[]},
+  {"id":"out-05","question":"Who won the football world cup in 2022?","expected":[]},
+  {"id":"out-06","question":"What is the procedure to replace the airbag in my Rivian?","expected":[]}
+]

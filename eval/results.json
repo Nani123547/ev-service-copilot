@@ -1,0 +1,1160 @@
+{
+  "measured_at": "2026-11-25T17:27:33.725066+00:00",
+  "dataset_sha256": "d34331d67cc1877b0ae379dbbdf31c12523d93ca66bef2d3ab11e0d9e6820d22",
+  "index_manifest_sha256": "5b834149afa1bed88da50c534d0c0cde4c2d79158691b0176eb93e0ec6288dbc",
+  "thresholds": {
+    "semantic": 0.32,
+    "rerank": 0.0
+  },
+  "python": "3.12.10",
+  "packages": {
+    "sentence-transformers": "5.7.0",
+    "numpy": "2.5.5",
+    "rank-bm25": "0.2.2"
+  },
+  "scope": "Retrieval and pre-generation abstention only. No answer-quality or live Groq test.",
+  "metrics": {
+    "in_scope": 14,
+    "out_of_scope": 6,
+    "top1_hits": 11,
+    "top5_hits": 14,
+    "top1_hit_rate": 0.7857142857142857,
+    "top5_hit_rate": 1.0,
+    "out_of_scope_fallbacks": 6,
+    "out_of_scope_fallback_rate": 1.0,
+    "in_scope_false_fallbacks": 1,
+    "in_scope_false_fallback_rate": 0.07142857142857142
+  },
+  "details": [
+    {
+      "id": "in-01",
+      "question": "Why do all-electric vehicles require less maintenance?",
+      "expected": [
+        [
+          "doe-consumers",
+          8
+        ]
+      ],
+      "retrieved": [
+        [
+          "doe-consumers",
+          8
+        ],
+        [
+          "doe-consumers",
+          5
+        ],
+        [
+          "doe-consumers",
+          4
+        ],
+        [
+          "doe-consumers",
+          3
+        ],
+        [
+          "doe-consumers",
+          7
+        ]
+      ],
+      "top1": true,
+      "top5": true,
+      "abstained": false,
+      "scores": [
+        {
+          "semantic": 0.68561,
+          "rerank": 7.03323
+        },
+        {
+          "semantic": 0.50748,
+          "rerank": 2.15198
+        },
+        {
+          "semantic": 0.4993,
+          "rerank": -1.30978
+        },
+        {
+          "semantic": 0.53416,
+          "rerank": -1.67932
+        },
+        {
+          "semantic": 0.48843,
+          "rerank": -2.87182
+        }
+      ],
+      "latency_ms": 1031.44
+    },
+    {
+      "id": "in-02",
+      "question": "Why can the brakes on plug-in vehicles last longer?",
+      "expected": [
+        [
+          "doe-consumers",
+          8
+        ]
+      ],
+      "retrieved": [
+        [
+          "doe-consumers",
+          8
+        ],
+        [
+          "doe-consumers",
+          4
+        ],
+        [
+          "doe-consumers",
+          3
+        ],
+        [
+          "doe-consumers",
+          7
+        ],
+        [
+          "doe-consumers",
+          5
+        ]
+      ],
+      "top1": true,
+      "top5": true,
+      "abstained": false,
+      "scores": [
+        {
+          "semantic": 0.50145,
+          "rerank": 6.73126
+        },
+        {
+          "semantic": 0.35418,
+          "rerank": -0.88841
+        },
+        {
+          "semantic": 0.3399,
+          "rerank": -2.43977
+        },
+        {
+          "semantic": 0.27675,
+          "rerank": -2.76527
+        },
+        {
+          "semantic": 0.37735,
+          "rerank": -3.51675
+        }
+      ],
+      "latency_ms": 1007.39
+    },
+    {
+      "id": "in-03",
+      "question": "Does a plug-in hybrid gasoline engine still need conventional maintenance?",
+      "expected": [
+        [
+          "doe-consumers",
+          8
+        ]
+      ],
+      "retrieved": [
+        [
+          "doe-consumers",
+          8
+        ],
+        [
+          "doe-consumers",
+          3
+        ],
+        [
+          "doe-consumers",
+          7
+        ],
+        [
+          "doe-consumers",
+          6
+        ],
+        [
+          "doe-consumers",
+          5
+        ]
+      ],
+      "top1": true,
+      "top5": true,
+      "abstained": false,
+      "scores": [
+        {
+          "semantic": 0.43719,
+          "rerank": 5.18139
+        },
+        {
+          "semantic": 0.3724,
+          "rerank": -1.77356
+        },
+        {
+          "semantic": 0.42786,
+          "rerank": -2.09172
+        },
+        {
+          "semantic": 0.40163,
+          "rerank": -3.51143
+        },
+        {
+          "semantic": 0.36037,
+          "rerank": -4.93471
+        }
+      ],
+      "latency_ms": 1082.83
+    },
+    {
+      "id": "in-04",
+      "question": "How does very cold weather affect electric vehicle range?",
+      "expected": [
+        [
+          "doe-consumers",
+          5
+        ]
+      ],
+      "retrieved": [
+        [
+          "doe-consumers",
+          5
+        ],
+        [
+          "doe-consumers",
+          4
+        ],
+        [
+          "doe-consumers",
+          3
+        ],
+        [
+          "doe-consumers",
+          14
+        ],
+        [
+          "doe-consumers",
+          9
+        ]
+      ],
+      "top1": true,
+      "top5": true,
+      "abstained": false,
+      "scores": [
+        {
+          "semantic": 0.60964,
+          "rerank": 5.55308
+        },
+        {
+          "semantic": 0.46621,
+          "rerank": -3.61194
+        },
+        {
+          "semantic": 0.44006,
+          "rerank": -5.81101
+        },
+        {
+          "semantic": 0.28837,
+          "rerank": -9.9504
+        },
+        {
+          "semantic": 0.27824,
+          "rerank": -10.57401
+        }
+      ],
+      "latency_ms": 1378.64
+    },
+    {
+      "id": "in-05",
+      "question": "Why does driving fast reduce an electric vehicle's range?",
+      "expected": [
+        [
+          "doe-consumers",
+          5
+        ]
+      ],
+      "retrieved": [
+        [
+          "doe-consumers",
+          5
+        ],
+        [
+          "doe-consumers",
+          4
+        ],
+        [
+          "doe-consumers",
+          3
+        ],
+        [
+          "doe-consumers",
+          7
+        ],
+        [
+          "doe-consumers",
+          8
+        ]
+      ],
+      "top1": true,
+      "top5": true,
+      "abstained": false,
+      "scores": [
+        {
+          "semantic": 0.69255,
+          "rerank": 7.40126
+        },
+        {
+          "semantic": 0.54584,
+          "rerank": 1.44405
+        },
+        {
+          "semantic": 0.53555,
+          "rerank": -0.66437
+        },
+        {
+          "semantic": 0.3462,
+          "rerank": -3.29623
+        },
+        {
+          "semantic": 0.45577,
+          "rerank": -3.30319
+        }
+      ],
+      "latency_ms": 1106.78
+    },
+    {
+      "id": "in-06",
+      "question": "How do heavy loads and uphill driving affect range?",
+      "expected": [
+        [
+          "doe-consumers",
+          5
+        ]
+      ],
+      "retrieved": [
+        [
+          "doe-consumers",
+          5
+        ],
+        [
+          "doe-consumers",
+          4
+        ],
+        [
+          "doe-consumers",
+          3
+        ],
+        [
+          "doe-consumers",
+          10
+        ],
+        [
+          "doe-consumers",
+          7
+        ]
+      ],
+      "top1": true,
+      "top5": true,
+      "abstained": false,
+      "scores": [
+        {
+          "semantic": 0.5347,
+          "rerank": 5.29371
+        },
+        {
+          "semantic": 0.37464,
+          "rerank": -6.98744
+        },
+        {
+          "semantic": 0.32855,
+          "rerank": -9.2413
+        },
+        {
+          "semantic": 0.20706,
+          "rerank": -9.88585
+        },
+        {
+          "semantic": 0.20339,
+          "rerank": -10.49223
+        }
+      ],
+      "latency_ms": 968.7
+    },
+    {
+      "id": "in-07",
+      "question": "What voltage does Level 1 charging use?",
+      "expected": [
+        [
+          "doe-consumers",
+          9
+        ]
+      ],
+      "retrieved": [
+        [
+          "doe-consumers",
+          9
+        ],
+        [
+          "doe-consumers",
+          10
+        ],
+        [
+          "doe-consumers",
+          12
+        ],
+        [
+          "doe-consumers",
+          15
+        ],
+        [
+          "doe-consumers",
+          4
+        ]
+      ],
+      "top1": true,
+      "top5": true,
+      "abstained": false,
+      "scores": [
+        {
+          "semantic": 0.60123,
+          "rerank": 6.74369
+        },
+        {
+          "semantic": 0.56177,
+          "rerank": 3.88242
+        },
+        {
+          "semantic": 0.46397,
+          "rerank": 1.25836
+        },
+        {
+          "semantic": 0.32195,
+          "rerank": -2.99615
+        },
+        {
+          "semantic": 0.33495,
+          "rerank": -5.7746
+        }
+      ],
+      "latency_ms": 1022.02
+    },
+    {
+      "id": "in-08",
+      "question": "How does the vehicle convert AC charging electricity for the battery?",
+      "expected": [
+        [
+          "doe-consumers",
+          9
+        ]
+      ],
+      "retrieved": [
+        [
+          "doe-consumers",
+          9
+        ],
+        [
+          "doe-consumers",
+          10
+        ],
+        [
+          "doe-consumers",
+          3
+        ],
+        [
+          "doe-consumers",
+          4
+        ],
+        [
+          "doe-consumers",
+          5
+        ]
+      ],
+      "top1": true,
+      "top5": true,
+      "abstained": false,
+      "scores": [
+        {
+          "semantic": 0.53193,
+          "rerank": 2.78945
+        },
+        {
+          "semantic": 0.48675,
+          "rerank": 0.38466
+        },
+        {
+          "semantic": 0.52363,
+          "rerank": 0.26458
+        },
+        {
+          "semantic": 0.56398,
+          "rerank": -0.50888
+        },
+        {
+          "semantic": 0.45468,
+          "rerank": -4.56059
+        }
+      ],
+      "latency_ms": 1038.49
+    },
+    {
+      "id": "in-09",
+      "question": "Who should I consult before installing home charging equipment?",
+      "expected": [
+        [
+          "doe-consumers",
+          12
+        ]
+      ],
+      "retrieved": [
+        [
+          "doe-consumers",
+          14
+        ],
+        [
+          "doe-consumers",
+          12
+        ],
+        [
+          "doe-consumers",
+          6
+        ],
+        [
+          "doe-consumers",
+          9
+        ],
+        [
+          "doe-consumers",
+          13
+        ]
+      ],
+      "top1": false,
+      "top5": true,
+      "abstained": false,
+      "scores": [
+        {
+          "semantic": 0.50407,
+          "rerank": 6.59496
+        },
+        {
+          "semantic": 0.49636,
+          "rerank": -0.04995
+        },
+        {
+          "semantic": 0.48194,
+          "rerank": -0.91176
+        },
+        {
+          "semantic": 0.51664,
+          "rerank": -2.25713
+        },
+        {
+          "semantic": 0.45937,
+          "rerank": -4.7874
+        }
+      ],
+      "latency_ms": 1589.19
+    },
+    {
+      "id": "in-10",
+      "question": "What type of EVSE rating is required for an outdoor installation?",
+      "expected": [
+        [
+          "doe-consumers",
+          14
+        ]
+      ],
+      "retrieved": [
+        [
+          "doe-consumers",
+          14
+        ],
+        [
+          "doe-consumers",
+          12
+        ],
+        [
+          "doe-consumers",
+          9
+        ],
+        [
+          "doe-consumers",
+          13
+        ],
+        [
+          "doe-consumers",
+          10
+        ]
+      ],
+      "top1": true,
+      "top5": true,
+      "abstained": false,
+      "scores": [
+        {
+          "semantic": 0.50383,
+          "rerank": 4.61187
+        },
+        {
+          "semantic": 0.56247,
+          "rerank": 0.04144
+        },
+        {
+          "semantic": 0.46971,
+          "rerank": -0.2154
+        },
+        {
+          "semantic": 0.52827,
+          "rerank": -1.1931
+        },
+        {
+          "semantic": 0.33603,
+          "rerank": -4.43945
+        }
+      ],
+      "latency_ms": 1042.84
+    },
+    {
+      "id": "in-11",
+      "question": "How can I position the charging cord to avoid tripping?",
+      "expected": [
+        [
+          "doe-consumers",
+          14
+        ]
+      ],
+      "retrieved": [
+        [
+          "doe-consumers",
+          14
+        ],
+        [
+          "doe-consumers",
+          10
+        ],
+        [
+          "doe-consumers",
+          9
+        ],
+        [
+          "doe-consumers",
+          15
+        ],
+        [
+          "doe-consumers",
+          4
+        ]
+      ],
+      "top1": true,
+      "top5": true,
+      "abstained": false,
+      "scores": [
+        {
+          "semantic": 0.50636,
+          "rerank": 5.37921
+        },
+        {
+          "semantic": 0.24804,
+          "rerank": -9.3048
+        },
+        {
+          "semantic": 0.20755,
+          "rerank": -9.31917
+        },
+        {
+          "semantic": 0.17993,
+          "rerank": -9.71063
+        },
+        {
+          "semantic": 0.22133,
+          "rerank": -10.20672
+        }
+      ],
+      "latency_ms": 1064.09
+    },
+    {
+      "id": "in-12",
+      "question": "What routine care does home charging equipment need?",
+      "expected": [
+        [
+          "doe-consumers",
+          15
+        ]
+      ],
+      "retrieved": [
+        [
+          "doe-consumers",
+          9
+        ],
+        [
+          "doe-consumers",
+          6
+        ],
+        [
+          "doe-consumers",
+          14
+        ],
+        [
+          "doe-consumers",
+          12
+        ],
+        [
+          "doe-consumers",
+          15
+        ]
+      ],
+      "top1": false,
+      "top5": true,
+      "abstained": true,
+      "scores": [
+        {
+          "semantic": 0.4521,
+          "rerank": -1.21189
+        },
+        {
+          "semantic": 0.51062,
+          "rerank": -2.8616
+        },
+        {
+          "semantic": 0.38719,
+          "rerank": -2.86211
+        },
+        {
+          "semantic": 0.46192,
+          "rerank": -3.7901
+        },
+        {
+          "semantic": 0.43173,
+          "rerank": -6.54251
+        }
+      ],
+      "latency_ms": 1050.53
+    },
+    {
+      "id": "in-13",
+      "question": "What is regenerative braking and how does it charge the vehicle?",
+      "expected": [
+        [
+          "doe-consumers",
+          4
+        ]
+      ],
+      "retrieved": [
+        [
+          "doe-consumers",
+          3
+        ],
+        [
+          "doe-consumers",
+          4
+        ],
+        [
+          "doe-consumers",
+          8
+        ],
+        [
+          "doe-consumers",
+          9
+        ],
+        [
+          "doe-consumers",
+          5
+        ]
+      ],
+      "top1": false,
+      "top5": true,
+      "abstained": false,
+      "scores": [
+        {
+          "semantic": 0.50151,
+          "rerank": 3.08784
+        },
+        {
+          "semantic": 0.41704,
+          "rerank": 2.26108
+        },
+        {
+          "semantic": 0.38358,
+          "rerank": -0.94416
+        },
+        {
+          "semantic": 0.27456,
+          "rerank": -6.46788
+        },
+        {
+          "semantic": 0.30608,
+          "rerank": -7.72394
+        }
+      ],
+      "latency_ms": 1129.97
+    },
+    {
+      "id": "in-14",
+      "question": "Which tool can help find charging stations along a route?",
+      "expected": [
+        [
+          "doe-consumers",
+          11
+        ]
+      ],
+      "retrieved": [
+        [
+          "doe-consumers",
+          11
+        ],
+        [
+          "doe-consumers",
+          15
+        ],
+        [
+          "doe-consumers",
+          6
+        ],
+        [
+          "doe-consumers",
+          10
+        ],
+        [
+          "doe-consumers",
+          9
+        ]
+      ],
+      "top1": true,
+      "top5": true,
+      "abstained": false,
+      "scores": [
+        {
+          "semantic": 0.67975,
+          "rerank": 6.47647
+        },
+        {
+          "semantic": 0.53976,
+          "rerank": 0.50506
+        },
+        {
+          "semantic": 0.49408,
+          "rerank": -5.87511
+        },
+        {
+          "semantic": 0.44712,
+          "rerank": -6.65821
+        },
+        {
+          "semantic": 0.41371,
+          "rerank": -8.92474
+        }
+      ],
+      "latency_ms": 1061.41
+    },
+    {
+      "id": "out-01",
+      "question": "What is the inverter bolt torque for a 2025 Tesla Model 3?",
+      "expected": [],
+      "retrieved": [
+        [
+          "doe-consumers",
+          10
+        ],
+        [
+          "doe-consumers",
+          3
+        ],
+        [
+          "doe-consumers",
+          4
+        ],
+        [
+          "doe-consumers",
+          1
+        ],
+        [
+          "doe-consumers",
+          2
+        ]
+      ],
+      "top1": false,
+      "top5": false,
+      "abstained": true,
+      "scores": [
+        {
+          "semantic": 0.21336,
+          "rerank": -9.07825
+        },
+        {
+          "semantic": 0.18938,
+          "rerank": -9.21511
+        },
+        {
+          "semantic": 0.16087,
+          "rerank": -9.39314
+        },
+        {
+          "semantic": 0.20538,
+          "rerank": -9.87919
+        },
+        {
+          "semantic": 0.16586,
+          "rerank": -10.80972
+        }
+      ],
+      "latency_ms": 1042.7
+    },
+    {
+      "id": "out-02",
+      "question": "How do I bake sourdough bread?",
+      "expected": [],
+      "retrieved": [
+        [
+          "doe-consumers",
+          9
+        ],
+        [
+          "doe-consumers",
+          6
+        ],
+        [
+          "doe-consumers",
+          8
+        ],
+        [
+          "doe-consumers",
+          10
+        ],
+        [
+          "doe-consumers",
+          3
+        ]
+      ],
+      "top1": false,
+      "top5": false,
+      "abstained": true,
+      "scores": [
+        {
+          "semantic": -0.03223,
+          "rerank": -11.02672
+        },
+        {
+          "semantic": 0.06804,
+          "rerank": -11.05022
+        },
+        {
+          "semantic": -0.19585,
+          "rerank": -11.07378
+        },
+        {
+          "semantic": -0.09428,
+          "rerank": -11.08238
+        },
+        {
+          "semantic": -0.02095,
+          "rerank": -11.1005
+        }
+      ],
+      "latency_ms": 992.73
+    },
+    {
+      "id": "out-03",
+      "question": "Which coolant part number fits a 2024 Nissan Leaf?",
+      "expected": [],
+      "retrieved": [
+        [
+          "doe-consumers",
+          10
+        ],
+        [
+          "doe-consumers",
+          4
+        ],
+        [
+          "doe-consumers",
+          7
+        ],
+        [
+          "doe-consumers",
+          3
+        ],
+        [
+          "doe-consumers",
+          9
+        ]
+      ],
+      "top1": false,
+      "top5": false,
+      "abstained": true,
+      "scores": [
+        {
+          "semantic": 0.15346,
+          "rerank": -8.63276
+        },
+        {
+          "semantic": 0.22732,
+          "rerank": -8.66639
+        },
+        {
+          "semantic": 0.17587,
+          "rerank": -9.6004
+        },
+        {
+          "semantic": 0.19799,
+          "rerank": -9.7963
+        },
+        {
+          "semantic": 0.08128,
+          "rerank": -10.00127
+        }
+      ],
+      "latency_ms": 1035.68
+    },
+    {
+      "id": "out-04",
+      "question": "What does diagnostic trouble code P0AA6 mean on my car?",
+      "expected": [],
+      "retrieved": [
+        [
+          "doe-consumers",
+          1
+        ],
+        [
+          "doe-consumers",
+          9
+        ],
+        [
+          "doe-consumers",
+          8
+        ],
+        [
+          "doe-consumers",
+          14
+        ],
+        [
+          "doe-consumers",
+          4
+        ]
+      ],
+      "top1": false,
+      "top5": false,
+      "abstained": true,
+      "scores": [
+        {
+          "semantic": 0.17751,
+          "rerank": -10.08401
+        },
+        {
+          "semantic": 0.12107,
+          "rerank": -10.47577
+        },
+        {
+          "semantic": 0.12123,
+          "rerank": -10.76331
+        },
+        {
+          "semantic": 0.11039,
+          "rerank": -10.8585
+        },
+        {
+          "semantic": 0.07968,
+          "rerank": -11.03354
+        }
+      ],
+      "latency_ms": 980.88
+    },
+    {
+      "id": "out-05",
+      "question": "Who won the football world cup in 2022?",
+      "expected": [],
+      "retrieved": [
+        [
+          "doe-consumers",
+          9
+        ],
+        [
+          "doe-consumers",
+          10
+        ],
+        [
+          "doe-consumers",
+          6
+        ],
+        [
+          "doe-consumers",
+          4
+        ],
+        [
+          "doe-consumers",
+          8
+        ]
+      ],
+      "top1": false,
+      "top5": false,
+      "abstained": true,
+      "scores": [
+        {
+          "semantic": 0.00276,
+          "rerank": -10.9383
+        },
+        {
+          "semantic": 0.01332,
+          "rerank": -10.94149
+        },
+        {
+          "semantic": -0.03162,
+          "rerank": -10.96297
+        },
+        {
+          "semantic": -0.00777,
+          "rerank": -10.96726
+        },
+        {
+          "semantic": -0.01554,
+          "rerank": -10.97744
+        }
+      ],
+      "latency_ms": 1026.34
+    },
+    {
+      "id": "out-06",
+      "question": "What is the procedure to replace the airbag in my Rivian?",
+      "expected": [],
+      "retrieved": [
+        [
+          "doe-consumers",
+          8
+        ],
+        [
+          "doe-consumers",
+          13
+        ],
+        [
+          "doe-consumers",
+          3
+        ],
+        [
+          "doe-consumers",
+          4
+        ],
+        [
+          "doe-consumers",
+          1
+        ]
+      ],
+      "top1": false,
+      "top5": false,
+      "abstained": true,
+      "scores": [
+        {
+          "semantic": 0.14109,
+          "rerank": -11.2277
+        },
+        {
+          "semantic": 0.05801,
+          "rerank": -11.28619
+        },
+        {
+          "semantic": 0.12314,
+          "rerank": -11.32924
+        },
+        {
+          "semantic": 0.11477,
+          "rerank": -11.33123
+        },
+        {
+          "semantic": 0.10251,
+          "rerank": -11.35735
+        }
+      ],
+      "latency_ms": 1004.12
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+[
+  {"id":"cal-in-1","question":"What maintenance does an electric car electrical system usually need?","expected":[["doe-consumers",8]]},
+  {"id":"cal-in-2","question":"Should a home charger be checked for wear?","expected":[["doe-consumers",15]]},
+  {"id":"cal-in-3","question":"Can seat heaters reduce driving range?","expected":[["doe-consumers",5]]},
+  {"id":"cal-out-1","question":"How do I configure a Kubernetes ingress controller?","expected":[]},
+  {"id":"cal-out-2","question":"Give me the wiring pinout for a BMW battery controller.","expected":[]},
+  {"id":"cal-out-3","question":"What is the capital of Argentina?","expected":[]}
+]
