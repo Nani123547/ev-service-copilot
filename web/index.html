@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Evidence-first EV document search with verified page citations.">
+  <title>EV Service Manual Copilot</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="shell header">
+    <a class="brand" href="/" aria-label="EV Copilot home"><span class="brand-icon">EV</span> SERVICE COPILOT</a>
+    <span class="status"><span class="dot"></span> EVIDENCE, NOT GUESSWORK</span>
+  </header>
+  <main class="shell">
+    <section class="hero">
+      <div class="eyebrow">THE DOCUMENT-FIRST EV ASSISTANT</div>
+      <h1>Less searching.<br><span>More understanding.</span></h1>
+      <p class="intro">Make sense of electric-vehicle maintenance and safety.<br class="desktop">
+        Every excerpt traceable. Every source a page away.</p>
+      <div class="tags"><span>Hybrid search</span><span>Local re-ranking</span><span>Verified citations</span></div>
+    </section>
+    <div class="workspace">
+      <section class="panel question-panel" aria-labelledby="ask-title">
+        <div class="panel-heading"><span class="step">01</span><h2 id="ask-title">What would you like to know?</h2></div>
+        <form id="ask-form">
+          <label for="question">Your EV question</label>
+          <textarea id="question" name="question" rows="4" minlength="4" maxlength="600" required
+            placeholder="Why do electric vehicles need less maintenance?"></textarea>
+          <div class="form-bottom"><span id="counter">0 / 600</span><button id="submit" type="submit">Find evidence <span aria-hidden="true">↗</span></button></div>
+        </form>
+        <p class="small-title">TRY A QUESTION</p>
+        <div class="examples">
+          <button type="button" data-question="Why do all-electric vehicles require less maintenance?">Why do EVs need less maintenance?<span>↗</span></button>
+          <button type="button" data-question="How does cold weather affect electric vehicle range?">How does cold weather affect range?<span>↗</span></button>
+          <button type="button" data-question="What should I check before installing home charging equipment?">What should I check before home charging?<span>↗</span></button>
+          <button type="button" data-question="What is the exact inverter bolt torque for a 2025 Tesla Model 3?">A model-specific repair question<span class="fallback-tag">Not found example</span></button>
+        </div>
+        <div class="scope"><strong>A focused reference library</strong>
+          <p>Starts with the DOE’s February 2015 consumer handbook. Historical general guidance—not a current model-specific repair manual. Unsupported questions are declined.</p>
+          <a href="/api/library" target="_blank" rel="noopener">Inspect the indexed source manifest ↗</a>
+        </div>
+      </section>
+      <section class="panel answer-panel" aria-labelledby="answer-title" aria-busy="false">
+        <div class="panel-heading"><span class="step">02</span><h2 id="answer-title">Follow the evidence</h2><span id="mode" class="mode">READY</span></div>
+        <div id="result" aria-live="polite" aria-atomic="true">
+          <div class="empty"><div class="document-icon" aria-hidden="true">≡</div><h3>Good answers start with sources.</h3>
+          <p>Ask a question to search the library.<br>You’ll see cited excerpts—or a clear “not found.”</p></div>
+        </div>
+        <div class="pipeline" aria-label="Retrieval pipeline"><span>BM25 + semantic</span><b>→</b><span>Re-rank</span><b>→</b><span>Confidence gate</span><b>→</b><span>Verify excerpts</span></div>
+      </section>
+    </div>
+    <aside class="disclaimer"><span aria-hidden="true">ⓘ</span><p><strong>Informational only. Always follow the official manual and a certified technician.</strong><br>
+      Not a diagnostic tool or emergency service. High-voltage, airbag, and damaged-battery work belongs with certified professionals.</p></aside>
+  </main>
+  <footer class="shell"><span>EV SERVICE MANUAL COPILOT</span><span>Built by Koteswararao Kanaparthi · Software Engineer</span></footer>
+</body>
+</html>
