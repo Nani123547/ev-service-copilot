@@ -1,0 +1,28 @@
+[
+  {
+    "id": "nhtsa-general",
+    "name": "NHTSA Interim EV Safety Guidance (2012)",
+    "url": "https://www.nhtsa.gov/sites/nhtsa.gov/files/interimguide_electrichybridvehicles_012012_v3.pdf",
+    "terms": "US government guidance; third-party rights not waived. Download only; not redistributed in Git.",
+    "role": "Mixed audiences; professional sections require training",
+    "optional": true,
+    "redistribute": false
+  },
+  {
+    "id": "nhtsa-towing",
+    "name": "NHTSA EV Safety — Towing and Storage (2014)",
+    "url": "https://www.nhtsa.gov/sites/nhtsa.gov/files/811576-interimguidehev-hv-batt_towing-recovery-storage-v2.pdf",
+    "terms": "US government guidance; download only; not redistributed in Git.",
+    "role": "Trained towing and storage professionals; not DIY instructions",
+    "optional": true,
+    "redistribute": false
+  },
+  {
+    "id": "doe-consumers",
+    "name": "DOE Plug-In Electric Vehicle Handbook for Consumers (February 2015)",
+    "url": "https://afdc.energy.gov/files/u/publication/pev_consumer_handbook.pdf",
+    "terms": "DOE public-domain policy excludes third-party content and photographs. Conservative download-only policy.",
+    "role": "Consumer education; historical figures, not current vehicle specifications",
+    "redistribute": false
+  }
+]
