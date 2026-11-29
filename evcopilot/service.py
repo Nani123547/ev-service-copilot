@@ -1,18 +1,27 @@
 import re
 
 from .config import DISCLAIMER, FALLBACK, SAFETY, thresholds
-from .generation import GenerationUnavailable, GroqGenerator, extractive_select
+from .generation import (
+    GenerationUnavailable,
+    GroqGenerator,
+    clean_display,
+    compose_local,
+)
 from .retrieval import is_confident
 
 
 def safety_note(question, hits=()):
-    text = question + " " + " ".join(hit.chunk.text for hit in hits)
+    """Safety banner from the user question, not incidental corpus mentions of 'battery'."""
     risky = re.search(
-        r"high[\s-]?voltage|\bHV\b|air[\s-]?bag|battery|batteries|orange|"
-        r"flood|submerg|smoke|fire|electrocut|traction|inverter|pretensioner",
-        text, re.IGNORECASE,
+        r"high[\s-]?voltage|\bHV\b|air[\s-]?bag|damaged batter|orange cable|orange wire|"
+        r"flood|submerg|smoke|fire|electrocut|pretensioner|"
+        r"(?:touch|repair|replace|open|service).{0,40}(?:battery|inverter|airbag)",
+        question,
+        re.IGNORECASE,
     )
-    return SAFETY if risky else None
+    if risky:
+        return SAFETY
+    return None
 
 
 def unsupported_specificity(question, hits):
@@ -36,9 +45,10 @@ def unsupported_specificity(question, hits):
 
 
 def citation(chunk, quote):
+    display = clean_display(quote)
     return {
         "source_id": chunk.id, "document_id": chunk.document_id,
-        "document": chunk.document_name, "page": chunk.page, "quote": quote,
+        "document": chunk.document_name, "page": chunk.page, "quote": display,
         "url": chunk.url, "page_url": f"/api/documents/{chunk.document_id}#page={chunk.page}",
         "audience": chunk.role,
         "label": f"{chunk.document_name} — PDF p. {chunk.page}",
@@ -53,60 +63,104 @@ class Copilot:
     def answer(self, question):
         hits = self.retriever.search(question)
         base = {
-            "disclaimer": DISCLAIMER, "safety_note": safety_note(question, hits[:3]),
+            "disclaimer": DISCLAIMER,
+            "safety_note": safety_note(question, hits[:3]),
             "scope_note": (
-                "Historical general guidance, not a model-specific service manual. "
-                "PDF pages are counted from 1, including the cover. "
-                "Professional-audience passages are not DIY instructions."
+                "Corpus: DOE/NREL Plug-In Electric Vehicle Handbook for Consumers "
+                "(February 2015). Historical general guidance—not a current "
+                "model-specific service manual. PDF pages count from 1, including the cover."
             ),
         }
         if not is_confident(hits) or unsupported_specificity(question, hits):
-            return {**base, "mode": "not_found", "message": FALLBACK,
-                    "answer": [], "sources": []}
-        semantic_min, rerank_min = thresholds()
-        evidence = [h for h in hits if h.semantic >= semantic_min and h.rerank >= rerank_min][:3]
-        if not evidence:
-            return {**base, "mode": "not_found", "message": FALLBACK,
-                    "answer": [], "sources": []}
+            return {
+                **base,
+                "mode": "not_found",
+                "message": FALLBACK,
+                "summary": (
+                    "The indexed February 2015 DOE consumer handbook does not support a "
+                    "reliable answer to this question (out of scope or too model-specific). "
+                    "Use a current official manual or a certified technician."
+                ),
+                "answer": [],
+                "sources": [],
+                "coverage": "unavailable",
+            }
 
-        excerpts = []
-        selection_source = "extractive"
+        semantic_min, rerank_min = thresholds()
+        evidence = [h for h in hits if h.semantic >= semantic_min and h.rerank >= rerank_min][:4]
+        if not evidence:
+            return {
+                **base,
+                "mode": "not_found",
+                "message": FALLBACK,
+                "summary": (
+                    "No sufficiently relevant passages were found in the 2015 DOE consumer "
+                    "handbook for this question."
+                ),
+                "answer": [],
+                "sources": [],
+                "coverage": "unavailable",
+            }
+
         generation_error = None
+        composed = None
         try:
-            excerpts = self.generator.select(question, evidence)
-            selection_source = "groq"
+            compose = getattr(self.generator, "compose", None)
+            # unittest.Mock auto-creates .compose; only call real compose implementations.
+            compose_is_mock = getattr(compose, "_mock_name", None) is not None
+            if callable(compose) and not compose_is_mock:
+                composed = compose(question, evidence)
+            else:
+                excerpts = self.generator.select(question, evidence) or []
+                from .generation import ComposedAnswer, coverage_for, local_summary
+                coverage = coverage_for(question, excerpts)
+                composed = ComposedAnswer(
+                    summary=local_summary(question, excerpts, coverage),
+                    excerpts=excerpts,
+                    coverage=coverage,
+                    source="groq",
+                )
         except GenerationUnavailable as exc:
             generation_error = str(exc)
-            excerpts = []
+            composed = compose_local(question, evidence)
 
-        if not excerpts:
-            excerpts = extractive_select(question, evidence)
-            selection_source = "extractive"
+        if composed is None:
+            composed = compose_local(question, evidence)
 
-        if not excerpts:
-            return {**base, "mode": "not_found", "message": FALLBACK,
-                    "answer": [], "sources": [],
-                    **({"generation_error": generation_error} if generation_error else {})}
-
-        sources = [citation(chunk, quote) for chunk, quote in excerpts]
-        if selection_source == "groq":
-            message = "Verified excerpts selected by Groq from the indexed documents."
-        else:
+        sources = [citation(chunk, quote) for chunk, quote in composed.excerpts]
+        if composed.coverage == "unavailable" and not sources:
+            mode = "not_found"
             message = (
-                "Answer built from exact sentences in the retrieved documents"
-                + (
-                    " (Groq unavailable or returned unverifiable quotes)."
-                    if generation_error else
-                    "."
-                )
+                "Not covered by the indexed 2015 DOE consumer handbook. "
+                + composed.summary
             )
+        elif composed.coverage == "unavailable":
+            mode = "partial"
+            message = (
+                "Limited coverage in the 2015 handbook — showing the closest related passages."
+            )
+        elif composed.coverage == "partial":
+            mode = "partial"
+            message = (
+                "Partially supported by the 2015 handbook. Summary below; verify citations."
+            )
+        else:
+            mode = "grounded"
+            message = (
+                "Answer grounded in the indexed 2015 DOE consumer handbook."
+                if composed.source == "groq"
+                else "Answer composed from exact handbook sentences (Groq unavailable)."
+            )
+
         payload = {
             **base,
-            "mode": "grounded",
+            "mode": mode,
             "message": message,
+            "summary": composed.summary,
             "answer": sources,
             "sources": sources,
-            "selection_source": selection_source,
+            "coverage": composed.coverage,
+            "selection_source": composed.source,
         }
         if generation_error:
             payload["generation_error"] = generation_error

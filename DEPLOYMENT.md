@@ -75,9 +75,9 @@ reasoning. If `max_completion_tokens` is too low, Groq can return HTTP 200 with 
 `message.content`. This app sets `reasoning_format=hidden`, `reasoning_effort=low`, and a
 4096-token default budget. Excerpt selection prefers **JSON object** mode (with fallbacks),
 then verifies quotes locally (including PDF hyphenation tolerance). If Groq still fails or
-returns unverifiable quotes, the service builds a **grounded extractive answer** from exact
-sentences in the retrieved passages so the UI always shows a real cited answer when evidence
-exists.
+returns unverifiable quotes, the service returns a **summary** grounded in handbook passages (Groq when available,
+otherwise local extractive sentences). If the old 2015 corpus cannot support the question,
+the UI says so explicitly while still showing the closest evidence.
 
 ## Local Docker
 

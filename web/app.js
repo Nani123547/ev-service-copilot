@@ -27,7 +27,6 @@ function sourceCard(source, index) {
   card.append(node("p", source.audience, "audience"));
   [["Open PDF page ↗", source.page_url], ["Official source ↗", source.url]].forEach(([label, url]) => {
     const link = node("a", label);
-    // Defense-in-depth: never accept script/data URLs from an API response.
     if (url.startsWith("/api/documents/") || url.startsWith("https://")) link.href = url;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
@@ -51,22 +50,30 @@ form.addEventListener("submit", async event => {
     });
     const data = await response.json();
     if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Please check your question and try again.");
-    mode.textContent = {grounded: "VERIFIED EXCERPTS", retrieval_only: "RETRIEVAL ONLY", not_found: "NOT FOUND"}[data.mode] || data.mode;
+    mode.textContent = {
+      grounded: "GROUNDED ANSWER",
+      partial: "PARTIAL / LIMITED CORPUS",
+      retrieval_only: "RETRIEVAL ONLY",
+      not_found: "NOT FOUND"
+    }[data.mode] || data.mode;
     result.replaceChildren(node("p", data.message, "notice"));
     if (data.safety_note) result.append(node("div", data.safety_note, "warning"));
+    if (data.summary) {
+      result.append(node("p", data.summary, "summary"));
+    }
     const answers = Array.isArray(data.answer) ? data.answer : [];
     const sources = Array.isArray(data.sources) ? data.sources : [];
-    answers.forEach((answer, i) => {
-      result.append(node("blockquote", `${answer.quote} [${i + 1}]`));
-    });
+    if (answers.length) {
+      result.append(node("p", "SUPPORTING EXCERPTS", "small-title"));
+      answers.forEach((answer, i) => {
+        result.append(node("blockquote", `${answer.quote} [${i + 1}]`));
+      });
+    }
     if (sources.length) {
-      const title = data.mode === "retrieval_only"
-        ? (answers.length ? "SOURCES · EXPAND FOR PDF LINKS" : "RETRIEVED PASSAGES · EXPAND TO READ")
-        : "EXPAND TO SEE SOURCES";
-      result.append(node("p", title, "small-title"));
+      result.append(node("p", "SOURCES · EXPAND FOR PDF LINKS", "small-title"));
       sources.forEach((source, i) => result.append(sourceCard(source, i)));
     }
-    result.append(node("p", data.scope_note, "scope-note"));
+    if (data.scope_note) result.append(node("p", data.scope_note, "scope-note"));
   } catch (error) {
     mode.textContent = "UNAVAILABLE";
     result.replaceChildren(node("p", error.name === "AbortError" ? "This is taking longer than expected. Please try again shortly." : error.message, "notice"));

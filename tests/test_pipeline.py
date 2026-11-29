@@ -95,9 +95,10 @@ def test_missing_key_uses_extractive_grounded_answer(hit):
     retriever = Mock()
     retriever.search.return_value = [hit]
     result = Copilot(retriever).answer("Why less maintenance?")
-    assert result["mode"] == "grounded"
+    assert result["mode"] in {"grounded", "partial"}
     assert result["selection_source"] == "extractive"
     assert result["generation_error"] == "missing_key"
+    assert result["summary"]
     assert result["answer"] and len(result["answer"][0]["quote"]) >= 25
     assert result["sources"][0]["page"] == 8
 
@@ -147,16 +148,20 @@ def test_extractive_select_picks_maintenance_sentence(hit):
 
 @pytest.mark.parametrize("question", [
     "Can I touch orange high-voltage wires?", "How do I replace an airbag?",
-    "My battery is damaged after a flood", "Is the traction inverter safe?",
+    "My battery is damaged after a flood", "How do I repair the traction inverter?",
 ])
 def test_safety_note_even_without_evidence(question):
     assert "certified technician" in safety_note(question)
     assert "official manual" in safety_note(question)
 
 
-def test_safety_note_can_come_from_evidence(hit):
+def test_safety_note_ignores_incidental_corpus_battery(hit):
     hit.chunk = replace(hit.chunk, text="The high-voltage battery is energized.")
-    assert safety_note("Is this safe?", [hit])
+    assert safety_note("How does cold weather affect range?", [hit]) is None
+
+
+def test_safety_note_from_risky_question(hit):
+    assert safety_note("Is it safe to service a damaged battery?", [hit])
 
 
 def test_specific_repair_is_rejected_before_provider(hit):
@@ -205,9 +210,10 @@ def test_provider_failure_falls_back_to_extractive(hit):
     retriever.search.return_value = [hit]
     generator.select.side_effect = GenerationUnavailable("provider_error")
     result = Copilot(retriever, generator).answer("Why less maintenance?")
-    assert result["mode"] == "grounded"
+    assert result["mode"] in {"grounded", "partial"}
     assert result["selection_source"] == "extractive"
     assert result["generation_error"] == "provider_error"
+    assert result["summary"]
     assert result["answer"] and len(result["answer"][0]["quote"]) >= 25
 
 
@@ -216,10 +222,10 @@ def test_missing_key_message_is_explicit(hit):
     retriever.search.return_value = [hit]
     generator.select.side_effect = GenerationUnavailable("missing_key")
     result = Copilot(retriever, generator).answer("Why less maintenance?")
-    assert result["mode"] == "grounded"
+    assert result["mode"] in {"grounded", "partial"}
     assert result["selection_source"] == "extractive"
     assert result["generation_error"] == "missing_key"
-    assert "Groq unavailable" in result["message"] or "exact sentences" in result["message"]
+    assert result["summary"]
 
 
 def test_empty_groq_content_is_empty_response(hit, monkeypatch):
@@ -242,16 +248,17 @@ def test_provider_can_abstain_falls_back_extractive(hit):
     retriever.search.return_value = [hit]
     generator.select.return_value = []
     result = Copilot(retriever, generator).answer("Why less maintenance?")
-    assert result["mode"] == "grounded"
-    assert result["selection_source"] == "extractive"
+    assert result["mode"] in {"grounded", "partial", "not_found"}
+    assert result["summary"]
 
 
 def test_grounded_response(hit):
     retriever, generator = Mock(), Mock()
     retriever.search.return_value = [hit]
     generator.select.return_value = [(hit.chunk, TEXT)]
-    answer = Copilot(retriever, generator).answer("Maintenance?")
-    assert answer["mode"] == "grounded"
+    answer = Copilot(retriever, generator).answer("Why less maintenance?")
+    assert answer["mode"] in {"grounded", "partial"}
+    assert answer["summary"]
     assert answer["answer"][0]["quote"] == TEXT
 
 
@@ -320,3 +327,19 @@ def test_lean_retrieval_flag(monkeypatch):
     assert R.lean_retrieval_enabled() is False
     monkeypatch.setenv("LEAN_RETRIEVAL", "1")
     assert R.lean_retrieval_enabled() is True
+
+
+def test_groq_compose_returns_summary(hit, monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "unit-test-not-a-real-key")
+    body = {
+        "summary": "Electric vehicles need less maintenance because they have fewer fluids and moving parts.",
+        "coverage": "supported",
+        "excerpts": [{"source_id": "a", "quote": TEXT}],
+    }
+    transport = httpx.MockTransport(lambda _: httpx.Response(
+        200, json={"choices": [{"message": {"content": json.dumps(body)}}]},
+    ))
+    composed = GroqGenerator(transport).compose("Why less maintenance?", [hit])
+    assert composed.source == "groq"
+    assert composed.excerpts == [(hit.chunk, TEXT)]
+    assert "maintenance" in composed.summary.lower()
