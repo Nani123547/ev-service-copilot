@@ -107,7 +107,9 @@ Model access and quotas can change; override `GROQ_MODEL` if necessary.
 For gpt-oss, the client sets `reasoning_format=hidden`, `reasoning_effort=low` (override with
 `GROQ_REASONING_EFFORT`), and `max_completion_tokens` default **4096** (`GROQ_MAX_TOKENS`).
 Reasoning tokens share that budget; a low cap yields empty content and retrieval-only mode.
-Excerpt selection uses Groq **strict JSON schema**, then local verbatim quote checks.
+Excerpt selection prefers Groq **JSON object** mode (with request fallbacks), then local
+verbatim quote checks. On provider failure the API still returns retrieved passages in
+`answer` so the UI can show them immediately.
 
 The HTTP client makes at most three attempts on 408/429/5xx and transport failures,
 with bounded exponential backoff, jitter for HTTP retries, and capped `Retry-After`.

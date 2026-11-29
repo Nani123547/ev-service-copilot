@@ -99,6 +99,14 @@ class Copilot:
                 reason,
                 "Answer generation is temporarily unavailable. Showing retrieved passages instead.",
             )
-            return {**base, "mode": "retrieval_only", "message": message, "answer": [],
-                    "sources": [citation(h.chunk, h.chunk.text) for h in evidence],
-                    "generation_error": reason}
+            # Put passages in both answer and sources so the UI shows quotes immediately
+            # (app.js only blockquotes data.answer; sources are collapsed details).
+            passages = [citation(h.chunk, h.chunk.text) for h in evidence]
+            return {
+                **base,
+                "mode": "retrieval_only",
+                "message": message,
+                "answer": passages,
+                "sources": passages,
+                "generation_error": reason,
+            }

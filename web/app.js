@@ -54,12 +54,17 @@ form.addEventListener("submit", async event => {
     mode.textContent = {grounded: "VERIFIED EXCERPTS", retrieval_only: "RETRIEVAL ONLY", not_found: "NOT FOUND"}[data.mode] || data.mode;
     result.replaceChildren(node("p", data.message, "notice"));
     if (data.safety_note) result.append(node("div", data.safety_note, "warning"));
-    data.answer.forEach((answer, i) => {
+    const answers = Array.isArray(data.answer) ? data.answer : [];
+    const sources = Array.isArray(data.sources) ? data.sources : [];
+    answers.forEach((answer, i) => {
       result.append(node("blockquote", `${answer.quote} [${i + 1}]`));
     });
-    if (data.sources.length) {
-      result.append(node("p", data.mode === "retrieval_only" ? "RETRIEVED PASSAGES · EXPAND TO READ" : "EXPAND TO SEE SOURCES", "small-title"));
-      data.sources.forEach((source, i) => result.append(sourceCard(source, i)));
+    if (sources.length) {
+      const title = data.mode === "retrieval_only"
+        ? (answers.length ? "SOURCES · EXPAND FOR PDF LINKS" : "RETRIEVED PASSAGES · EXPAND TO READ")
+        : "EXPAND TO SEE SOURCES";
+      result.append(node("p", title, "small-title"));
+      sources.forEach((source, i) => result.append(sourceCard(source, i)));
     }
     result.append(node("p", data.scope_note, "scope-note"));
   } catch (error) {

@@ -68,12 +68,14 @@ Unset `LEAN_RETRIEVAL` (or set `0`) and use at least **1 CPU / 2 GB** (`1c-2g`).
 - Out-of-scope torque/model question → **NOT FOUND** + safety note when applicable
 - First request after idle may wait while the free instance wakes
 
-### Common free-host failure: empty Groq JSON
+### Common free-host failure: empty or rejected Groq JSON
 
 `openai/gpt-oss-20b` is a **reasoning** model. Completion tokens are shared with hidden
 reasoning. If `max_completion_tokens` is too low, Groq can return HTTP 200 with empty
 `message.content`. This app sets `reasoning_format=hidden`, `reasoning_effort=low`, and a
-4096-token default budget, and uses strict JSON schema for excerpt selection.
+4096-token default budget. Excerpt selection prefers **JSON object** mode (with fallbacks),
+then verifies quotes locally. If Groq still fails, the UI shows the retrieved passages as
+the answer body (not only behind expand controls).
 
 ## Local Docker
 

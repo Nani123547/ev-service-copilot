@@ -90,7 +90,7 @@ def test_missing_key_uses_retrieval_only(hit):
     retriever.search.return_value = [hit]
     result = Copilot(retriever).answer("Why less maintenance?")
     assert result["mode"] == "retrieval_only"
-    assert result["answer"] == []
+    assert result["answer"][0]["quote"] == TEXT
     assert result["generation_error"] == "missing_key"
     assert result["sources"][0]["quote"] == TEXT
 
@@ -180,7 +180,7 @@ def test_provider_failure_has_friendly_passages(hit):
     assert result["mode"] == "retrieval_only"
     assert "Groq returned an error" in result["message"]
     assert result["generation_error"] == "provider_error"
-    assert result["answer"] == []
+    assert result["answer"][0]["quote"] == TEXT
 
 
 def test_missing_key_message_is_explicit(hit):
