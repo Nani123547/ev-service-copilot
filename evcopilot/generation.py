@@ -378,7 +378,7 @@ def compose_local(question: str, hits) -> ComposedAnswer:
 def _parse_composed(content: str, question: str, hits) -> ComposedAnswer:
     payload = _extract_json_object(content)
     if not isinstance(payload, dict):
-        raise ValueError("invalid payload")
+        raise TypeError("invalid payload")
     coverage = str(payload.get("coverage") or "partial").strip().lower()
     if coverage not in {"supported", "partial", "unavailable"}:
         coverage = "partial"

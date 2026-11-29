@@ -108,9 +108,7 @@ For gpt-oss, the client sets `reasoning_format=hidden`, `reasoning_effort=low` (
 `GROQ_REASONING_EFFORT`), and `max_completion_tokens` default **4096** (`GROQ_MAX_TOKENS`).
 Reasoning tokens share that budget; a low cap yields empty content and retrieval-only mode.
 Excerpt selection prefers Groq **JSON object** mode (with request fallbacks), then local
-verbatim quote checks (tolerant of PDF hyphenation). If Groq is missing, errors, or returns
-unverifiable quotes, the app **falls back to deterministic extractive sentences** from the
-retrieved passages and still returns `mode: grounded` with cited quotes in `answer`.
+verbatim quote checks (tolerant of PDF hyphenation). Groq is asked for a **grounded summary** plus verified quotes. If Groq fails, local extractive sentences still produce a user-facing `summary` with citations. When the 2015 handbook cannot answer, coverage is marked unavailable/partial and the UI says so.
 
 The HTTP client makes at most three attempts on 408/429/5xx and transport failures,
 with bounded exponential backoff, jitter for HTTP retries, and capped `Retry-After`.
