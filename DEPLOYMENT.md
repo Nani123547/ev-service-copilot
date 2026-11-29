@@ -74,8 +74,10 @@ Unset `LEAN_RETRIEVAL` (or set `0`) and use at least **1 CPU / 2 GB** (`1c-2g`).
 reasoning. If `max_completion_tokens` is too low, Groq can return HTTP 200 with empty
 `message.content`. This app sets `reasoning_format=hidden`, `reasoning_effort=low`, and a
 4096-token default budget. Excerpt selection prefers **JSON object** mode (with fallbacks),
-then verifies quotes locally. If Groq still fails, the UI shows the retrieved passages as
-the answer body (not only behind expand controls).
+then verifies quotes locally (including PDF hyphenation tolerance). If Groq still fails or
+returns unverifiable quotes, the service builds a **grounded extractive answer** from exact
+sentences in the retrieved passages so the UI always shows a real cited answer when evidence
+exists.
 
 ## Local Docker
 

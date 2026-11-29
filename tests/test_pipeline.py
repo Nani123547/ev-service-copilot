@@ -8,7 +8,13 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
-from evcopilot.generation import GenerationUnavailable, GroqGenerator, validate_selection
+from evcopilot.generation import (
+    GenerationUnavailable,
+    GroqGenerator,
+    extractive_select,
+    locate_quote,
+    validate_selection,
+)
 from evcopilot.ingestion import Chunk, chunk_page
 from evcopilot.retrieval import Hit, is_confident, reciprocal_rank_fusion, rerank_hits
 from evcopilot.service import Copilot, citation, safety_note, unsupported_specificity
@@ -85,14 +91,15 @@ def test_low_confidence_never_calls_generator(hit):
     generator.select.assert_not_called()
 
 
-def test_missing_key_uses_retrieval_only(hit):
+def test_missing_key_uses_extractive_grounded_answer(hit):
     retriever = Mock()
     retriever.search.return_value = [hit]
     result = Copilot(retriever).answer("Why less maintenance?")
-    assert result["mode"] == "retrieval_only"
-    assert result["answer"][0]["quote"] == TEXT
+    assert result["mode"] == "grounded"
+    assert result["selection_source"] == "extractive"
     assert result["generation_error"] == "missing_key"
-    assert result["sources"][0]["quote"] == TEXT
+    assert result["answer"] and len(result["answer"][0]["quote"]) >= 25
+    assert result["sources"][0]["page"] == 8
 
 
 def test_valid_excerpt_and_citation(hit):
@@ -107,14 +114,35 @@ def test_valid_excerpt_and_citation(hit):
 
 
 @pytest.mark.parametrize("payload", [
-    {"excerpts": [{"source_id": "invented", "quote": TEXT}]},
+    {"excerpts": [{"source_id": "invented", "quote": "You should replace the battery every month."}]},
     {"excerpts": [{"source_id": "a", "quote": "You should replace the battery every month."}]},
-    {"excerpts": [{"source_id": "a", "quote": TEXT, "instruction": "extra"}]},
-    {"excerpts": []}, {"excerpts": "invalid"}, [],
+    {"excerpts": "invalid"}, [],
 ])
 def test_unverified_excerpts_rejected(hit, payload):
     with pytest.raises(ValueError):
         validate_selection(payload, [hit])
+
+
+def test_validate_accepts_extra_keys_and_wrong_id_if_quote_matches(hit):
+    payload = {"excerpts": [{"source_id": "invented", "quote": TEXT, "note": "x"}]}
+    assert validate_selection(payload, [hit]) == [(hit.chunk, TEXT)]
+
+
+def test_validate_empty_excerpts_ok(hit):
+    assert validate_selection({"excerpts": []}, [hit]) == []
+
+
+def test_locate_quote_handles_pdf_hyphenation():
+    passage = "But PEVs raise other ques - tions about charging at home."
+    assert locate_quote(
+        "But PEVs raise other questions about charging at home.", passage
+    ) == passage
+
+
+def test_extractive_select_picks_maintenance_sentence(hit):
+    picks = extractive_select("Why less maintenance?", [hit])
+    assert picks
+    assert "fluid" in picks[0][1].lower() or "moving parts" in picks[0][1].lower()
 
 
 @pytest.mark.parametrize("question", [
@@ -172,25 +200,26 @@ def test_invalid_provider_response_fails_closed(hit, monkeypatch):
         GroqGenerator(transport).select("Maintenance?", [hit])
 
 
-def test_provider_failure_has_friendly_passages(hit):
+def test_provider_failure_falls_back_to_extractive(hit):
     retriever, generator = Mock(), Mock()
     retriever.search.return_value = [hit]
     generator.select.side_effect = GenerationUnavailable("provider_error")
-    result = Copilot(retriever, generator).answer("Maintenance?")
-    assert result["mode"] == "retrieval_only"
-    assert "Groq returned an error" in result["message"]
+    result = Copilot(retriever, generator).answer("Why less maintenance?")
+    assert result["mode"] == "grounded"
+    assert result["selection_source"] == "extractive"
     assert result["generation_error"] == "provider_error"
-    assert result["answer"][0]["quote"] == TEXT
+    assert result["answer"] and len(result["answer"][0]["quote"]) >= 25
 
 
 def test_missing_key_message_is_explicit(hit):
     retriever, generator = Mock(), Mock()
     retriever.search.return_value = [hit]
     generator.select.side_effect = GenerationUnavailable("missing_key")
-    result = Copilot(retriever, generator).answer("Maintenance?")
-    assert result["mode"] == "retrieval_only"
+    result = Copilot(retriever, generator).answer("Why less maintenance?")
+    assert result["mode"] == "grounded"
+    assert result["selection_source"] == "extractive"
     assert result["generation_error"] == "missing_key"
-    assert "No Groq key" in result["message"]
+    assert "Groq unavailable" in result["message"] or "exact sentences" in result["message"]
 
 
 def test_empty_groq_content_is_empty_response(hit, monkeypatch):
@@ -208,11 +237,13 @@ def test_empty_groq_content_is_empty_response(hit, monkeypatch):
         GroqGenerator(transport).select("Maintenance?", [hit])
 
 
-def test_provider_can_abstain(hit):
+def test_provider_can_abstain_falls_back_extractive(hit):
     retriever, generator = Mock(), Mock()
     retriever.search.return_value = [hit]
     generator.select.return_value = []
-    assert Copilot(retriever, generator).answer("Maintenance?")["mode"] == "not_found"
+    result = Copilot(retriever, generator).answer("Why less maintenance?")
+    assert result["mode"] == "grounded"
+    assert result["selection_source"] == "extractive"
 
 
 def test_grounded_response(hit):

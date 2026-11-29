@@ -1,7 +1,7 @@
 import re
 
 from .config import DISCLAIMER, FALLBACK, SAFETY, thresholds
-from .generation import GenerationUnavailable, GroqGenerator
+from .generation import GenerationUnavailable, GroqGenerator, extractive_select
 from .retrieval import is_confident
 
 
@@ -65,48 +65,49 @@ class Copilot:
                     "answer": [], "sources": []}
         semantic_min, rerank_min = thresholds()
         evidence = [h for h in hits if h.semantic >= semantic_min and h.rerank >= rerank_min][:3]
+        if not evidence:
+            return {**base, "mode": "not_found", "message": FALLBACK,
+                    "answer": [], "sources": []}
+
+        excerpts = []
+        selection_source = "extractive"
+        generation_error = None
         try:
             excerpts = self.generator.select(question, evidence)
-            if not excerpts:
-                return {**base, "mode": "not_found", "message": FALLBACK,
-                        "answer": [], "sources": []}
-            sources = [citation(chunk, quote) for chunk, quote in excerpts]
-            return {**base, "mode": "grounded", "message": "Verified excerpts selected by Groq.",
-                    "answer": sources, "sources": sources}
+            selection_source = "groq"
         except GenerationUnavailable as exc:
-            reason = str(exc)
-            messages = {
-                "missing_key": (
-                    "No Groq key configured. Showing retrieved passages without a generated answer."
-                ),
-                "invalid_key": (
-                    "Groq rejected the API key (401/403). Check GROQ_API_KEY on the host, then retry."
-                ),
-                "provider_error": (
-                    "Groq returned an error (model/quota/request). Showing retrieved passages instead."
-                ),
-                "provider_unreachable": (
-                    "Could not reach Groq. Showing retrieved passages instead; try again shortly."
-                ),
-                "empty_response": (
-                    "Groq returned an empty answer (often token budget). Showing retrieved passages."
-                ),
-                "unverified_response": (
-                    "Groq output could not be verified as exact quotes. Showing retrieved passages."
-                ),
-            }
-            message = messages.get(
-                reason,
-                "Answer generation is temporarily unavailable. Showing retrieved passages instead.",
+            generation_error = str(exc)
+            excerpts = []
+
+        if not excerpts:
+            excerpts = extractive_select(question, evidence)
+            selection_source = "extractive"
+
+        if not excerpts:
+            return {**base, "mode": "not_found", "message": FALLBACK,
+                    "answer": [], "sources": [],
+                    **({"generation_error": generation_error} if generation_error else {})}
+
+        sources = [citation(chunk, quote) for chunk, quote in excerpts]
+        if selection_source == "groq":
+            message = "Verified excerpts selected by Groq from the indexed documents."
+        else:
+            message = (
+                "Answer built from exact sentences in the retrieved documents"
+                + (
+                    " (Groq unavailable or returned unverifiable quotes)."
+                    if generation_error else
+                    "."
+                )
             )
-            # Put passages in both answer and sources so the UI shows quotes immediately
-            # (app.js only blockquotes data.answer; sources are collapsed details).
-            passages = [citation(h.chunk, h.chunk.text) for h in evidence]
-            return {
-                **base,
-                "mode": "retrieval_only",
-                "message": message,
-                "answer": passages,
-                "sources": passages,
-                "generation_error": reason,
-            }
+        payload = {
+            **base,
+            "mode": "grounded",
+            "message": message,
+            "answer": sources,
+            "sources": sources,
+            "selection_source": selection_source,
+        }
+        if generation_error:
+            payload["generation_error"] = generation_error
+        return payload

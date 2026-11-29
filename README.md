@@ -108,8 +108,9 @@ For gpt-oss, the client sets `reasoning_format=hidden`, `reasoning_effort=low` (
 `GROQ_REASONING_EFFORT`), and `max_completion_tokens` default **4096** (`GROQ_MAX_TOKENS`).
 Reasoning tokens share that budget; a low cap yields empty content and retrieval-only mode.
 Excerpt selection prefers Groq **JSON object** mode (with request fallbacks), then local
-verbatim quote checks. On provider failure the API still returns retrieved passages in
-`answer` so the UI can show them immediately.
+verbatim quote checks (tolerant of PDF hyphenation). If Groq is missing, errors, or returns
+unverifiable quotes, the app **falls back to deterministic extractive sentences** from the
+retrieved passages and still returns `mode: grounded` with cited quotes in `answer`.
 
 The HTTP client makes at most three attempts on 408/429/5xx and transport failures,
 with bounded exponential backoff, jitter for HTTP retries, and capped `Retry-After`.
@@ -128,7 +129,7 @@ sent to Groq; do not submit private information. Questions are not persisted by 
 
 Tests use mocks for Groq and neural inference; they require no keys or model downloads.
 Evaluation requires the real pre-built index and models but **never calls Groq**.
-The final regression suite passed **44 tests**, Ruff passed, and browser JavaScript passed
+The final regression suite passed **46 tests**, Ruff passed, and browser JavaScript passed
 `node --check`. A real-model Microsoft Edge smoke test passed retrieval-only results,
 source expansion, the page-8 PDF, safe fallback and a 390px mobile layout without JS errors.
 To repeat it with Microsoft Edge installed, install `.[browser]` and run
