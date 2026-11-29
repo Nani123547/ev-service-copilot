@@ -1,73 +1,84 @@
-# Deploy to Hugging Face Spaces
+# Deployment (free-first)
 
-## Create the Space
+Primary free host: **[Render](https://render.com) Docker web service**.
+Hugging Face **Docker/Gradio Spaces require a paid plan**; free HF is Static-only and cannot run this API.
 
-1. Create a free account at https://huggingface.co and choose **Create new Space**.
-2. Select the **Docker** SDK and free/basic CPU hardware. This repository's README declares
-   `sdk: docker` and `app_port: 7860`.
-3. Upload/push the project code, `sources.json`, `Dockerfile`, README and browser assets.
-   Do **not** upload `.env`, `.venv`, `_local`, downloaded PDFs, extracted text or the local index.
-4. Let the image build. It installs CPU PyTorch and dependencies, downloads the default DOE
-   source, caches both MiniLM checkpoints, and **builds the vector index at image-build time**.
-   This first build requires network access and can take several minutes. NHTSA PDF endpoints
-   are not required by the default build.
-5. The container starts Uvicorn on `0.0.0.0:7860` as user 1000. It loads pre-built artifacts;
-   it does not re-ingest the corpus on each wake-up.
+## Why Render free uses lean retrieval
 
-If the build cannot download a required public source, fail the build rather than shipping
-an empty index. Recheck publisher access or use a permission-reviewed private artifact;
-do not disable certificate validation, scrape through a restriction, or embed access tokens.
-Review [DATA_SOURCES.md](DATA_SOURCES.md) before adding any new documents.
+| Plan | RAM | Runtime mode |
+|------|-----|----------------|
+| Render **Free** | 512 MB | `LEAN_RETRIEVAL=1` → **BM25-only** (no Torch models in RAM) |
+| Local / paid ≥ **2 GB** | 2 GB+ | Full **hybrid** BM25 + MiniLM + cross-encoder (default) |
 
-## Add Groq as a Space secret
+The Docker **build** still downloads public PDFs, builds the vector index, and may cache MiniLM weights so the image is self-contained. Free **runtime** skips loading those neural models so the process fits in 512 MB. Quality is lower than the measured hybrid eval in the README; the UI, citations, Groq grounding, and safety gates still work.
 
-1. Obtain a free API key at **https://console.groq.com/keys** (sign up at console.groq.com).
-2. Open your Space → **Settings** → **Variables and secrets** → add a **Secret**.
-3. Name it **`GROQ_API_KEY`** and paste the key into the secret-value field.
-4. Optionally add a public variable **`GROQ_MODEL=openai/gpt-oss-20b`**.
-5. Restart the Space if required. Never paste the key into source code, README, a Docker
-   build argument, a public variable, a screenshot, or a Git commit.
+Free Render limits (as of platform docs): spins down after ~15 minutes idle (~1 minute wake), 750 free instance hours/month, shared build minutes/bandwidth. Do not use free tier as production SLA.
 
-The secret is injected as an environment variable at runtime. The Dockerfile does not
-need it at build time. Without it, retrieval-only mode remains functional.
-The model was verified on 2026-11-25; recheck https://console.groq.com/docs/models and
-https://console.groq.com/docs/rate-limits if your organization cannot access it.
+## Deploy on Render (recommended)
 
-## Verify
+### A. Blueprint (repo already has `render.yaml`)
 
-- `/api/health` should return `{"status":"ready"}`.
-- Ask “Why do all-electric vehicles require less maintenance?” and expand a citation.
-- Open the PDF-page link and confirm the quote on physical PDF page 8.
-- Without a Groq key, confirm **RETRIEVAL ONLY**, passages, and no composed answer.
-- With a valid key, confirm **VERIFIED EXCERPTS** and verbatim evidence; if the output
-  fails verification, retrieval-only fallback is expected, not an application failure.
-- Ask “What is the exact inverter bolt torque for a 2025 Tesla Model 3?” and confirm
-  **NOT FOUND** with a certified-technician safety note.
-- During 429/5xx or network failures, retries are bounded and passages remain available.
-  The tests simulate these failures without spending quota.
+1. Sign up at https://dashboard.render.com (Hobby workspace is free; no card required for Free compute).
+2. **New → Blueprint** → connect **GitHub** → select `Nani123547/ev-service-copilot`.
+3. Apply the Blueprint. Confirm plan **Free**.
+4. Open the service → **Environment**:
+   - `LEAN_RETRIEVAL=1` (set by Blueprint)
+   - Optional secret **`GROQ_API_KEY`** from https://console.groq.com/keys
+   - Optional `GROQ_MODEL=openai/gpt-oss-20b`
+5. Wait for the first Docker build (CPU Torch + index; can take **10–20+ minutes**). Watch Logs.
+6. Open the service URL → `/api/health` should return ready JSON with `retrieval_mode`.
+7. UI is at `/`. API docs at `/docs`.
 
-## Local Docker alternative
+### B. Manual Web Service
+
+1. **New → Web Service** → same GitHub repo, branch `main`.
+2. Language/runtime: **Docker** (Dockerfile path `.`).
+3. Instance type: **Free**.
+4. Health check path: `/api/health`.
+5. Environment variables as above.
+6. Deploy.
+
+Auto-deploys run on each push to `main`.
+
+## Optional: full hybrid on paid Render
+
+Unset `LEAN_RETRIEVAL` (or set `0`) and use at least **1 CPU / 2 GB** (`1c-2g`). That matches local measured retrieval. Free 512 MB is not enough for reliable Torch + two MiniLM loads.
+
+## Groq secret
+
+- Free key: https://console.groq.com/keys
+- Store only as a **secret** env var named `GROQ_API_KEY`.
+- Never commit `.env`, put the key in the Dockerfile, or paste it into the README.
+- Without the key, **retrieval-only** mode still returns cited passages.
+
+## Verify after deploy
+
+- `GET /api/health` → `status: ready` (and `retrieval_mode: bm25_lean` on free)
+- Ask: “Why do all-electric vehicles require less maintenance?”
+- Without Groq: **RETRIEVAL ONLY** / passages
+- With Groq: grounded excerpts when evidence passes checks
+- Out-of-scope torque/model question → **NOT FOUND** + safety note when applicable
+- First request after idle may wait while the free instance wakes
+
+## Local Docker
 
 ```sh
 docker build -t ev-copilot .
-docker run --rm -p 7860:7860 ev-copilot
+docker run --rm -p 7860:7860 -e LEAN_RETRIEVAL=1 ev-copilot
+# full hybrid (needs enough host RAM):
+docker run --rm -p 7860:7860 --env-file .env ev-copilot
 ```
 
-For a local private `.env` file, `docker run --rm --env-file .env -p 7860:7860 ev-copilot`
-passes variables at runtime; `.dockerignore` keeps the file out of the image build context.
+`PORT` defaults to `7860`; Render injects its own `PORT`.
 
-## Operations and limitations
+## Hugging Face
 
-- Source/index files live in the image. A restart does not require persistent storage.
-- Both model caches are included. `HF_HUB_OFFLINE=1` and `TRANSFORMERS_OFFLINE=1` prevent
-  runtime model downloads, not Groq calls.
-- Use one Uvicorn worker. The process-level inference lock prevents concurrent CPU-heavy
-  requests in this demonstration; a busy response is HTTP 429 with a friendly message.
-- Free Spaces may sleep. Index pre-building avoids re-embedding, not container/model cold starts.
-- No startup-time, public URL or deployed-performance claim has been measured yet.
-- Docker build was not run in this development environment because the Docker engine was
-  unavailable. Python tests, actual ingestion/indexing and evaluation ran locally.
-- For production, add an abuse-prevention gateway, request budgets, maintained documents,
-  telemetry without sensitive query logging, and substantially broader evaluation.
+- **Static** Space: landing page only (not this FastAPI app).
+- **Docker** Space: requires HF **PRO** (or paid compute). If you have PRO, use this repo’s Dockerfile, `app_port: 7860`, and set `GROQ_API_KEY` as a Space secret. Prefer **without** `LEAN_RETRIEVAL` on ≥2 GB hardware.
 
-Reference: https://huggingface.co/docs/hub/spaces-sdks-docker.
+## Operations notes
+
+- Index and PDFs are **inside the image**; no disk volume required.
+- One Uvicorn worker; in-process lock returns HTTP 429 when busy.
+- Free builds can exhaust monthly **build minutes** if you redeploy often; push less while iterating on docs-only changes if needed.
+- No production abuse gateway, multi-tenant quotas, or uptime SLA on free hosts.

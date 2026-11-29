@@ -30,10 +30,11 @@ class Question(BaseModel):
 
 @app.get("/api/health")
 def health():
-    ready = getattr(app.state, "copilot", None) is not None
-    if not ready:
+    copilot = getattr(app.state, "copilot", None)
+    if copilot is None:
         raise HTTPException(503, "Index or models unavailable. Run download_data and build_index.")
-    return {"status": "ready"}
+    mode = copilot.retriever.manifest.get("retrieval_mode", "hybrid")
+    return {"status": "ready", "retrieval_mode": mode}
 
 
 @app.post("/api/ask")

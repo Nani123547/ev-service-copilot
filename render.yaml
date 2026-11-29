@@ -1,0 +1,23 @@
+# Free Docker web service on Render (512 MB).
+# Connect the GitHub repo in the Render dashboard and apply this Blueprint,
+# or create a Web Service manually with runtime=Docker and plan=Free.
+services:
+  - type: web
+    name: ev-service-copilot
+    runtime: docker
+    plan: free
+    region: oregon
+    branch: main
+    healthCheckPath: /api/health
+    envVars:
+      - key: LEAN_RETRIEVAL
+        value: "1"
+      - key: MODEL_THREADS
+        value: "1"
+      - key: TOKENIZERS_PARALLELISM
+        value: "false"
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-20b
+      # Add in the dashboard as a secret (never commit the value):
+      - key: GROQ_API_KEY
+        sync: false

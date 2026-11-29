@@ -12,7 +12,7 @@ license: mit
 **An evidence-first EV reference assistant—not a repair oracle.**
 
 Built by **Koteswararao Kanaparthi**, Software Engineer · ML, data and cloud systems.
-GitHub username: **TODO**.
+GitHub: [Nani123547/ev-service-copilot](https://github.com/Nani123547/ev-service-copilot).
 
 Search public EV documents using BM25 and local semantic embeddings, fuse the rankings,
 re-rank with a cross-encoder, and return page-cited evidence. Unsupported questions get an
@@ -159,10 +159,10 @@ The requested private decision and evaluation notes are in `_local/docs/`.
 
 ## Hosting
 
-See [DEPLOYMENT.md](DEPLOYMENT.md) for Hugging Face Docker Spaces on free CPU hardware.
-The Docker build downloads the default corpus, builds the index and caches both models.
-Runtime is offline for Hugging Face models, but can still call Groq.
-No index or restricted source text is committed to Git.
+See [DEPLOYMENT.md](DEPLOYMENT.md). **Free path: Render Docker** (`render.yaml`, plan Free).
+Free instances are 512 MB, so production free deploys set `LEAN_RETRIEVAL=1` (BM25-only).
+Full hybrid MiniLM retrieval needs ~2 GB RAM (local or paid). HF Docker Spaces need PRO.
+The image build still prepares the public corpus/index; no index is committed to Git.
 
 ## Limitations and next steps
 

@@ -15,6 +15,11 @@ def tokenize(text):
     return re.findall(r"[a-z0-9]+", text.lower())
 
 
+def lean_retrieval_enabled():
+    # Free hosts (e.g. Render 512 MB) cannot reliably load Torch + MiniLM pair.
+    return os.getenv("LEAN_RETRIEVAL", "").strip().lower() in {"1", "true", "yes", "on"}
+
+
 def load_models():
     import torch
     from sentence_transformers import CrossEncoder, SentenceTransformer
@@ -80,18 +85,30 @@ class Retriever:
         if len(self.chunks) != len(self.vectors) or not self.chunks:
             raise ValueError("Empty or inconsistent index")
         self.bm25 = BM25Okapi([tokenize(chunk.text) for chunk in self.chunks])
-        self.encoder, self.reranker = load_models()
-        self.manifest = metadata
+        self.lean = lean_retrieval_enabled()
+        self.encoder = self.reranker = None
+        if not self.lean:
+            self.encoder, self.reranker = load_models()
+        self.manifest = {**metadata, "retrieval_mode": "bm25_lean" if self.lean else "hybrid"}
 
     def search(self, question, top_k=5):
-        vector = self.encoder.encode([question], normalize_embeddings=True)[0]
-        semantic = self.vectors @ vector
-        keyword = self.bm25.get_scores(tokenize(question))
-        dense_order = np.argsort(-semantic)[:20].tolist()
-        sparse_order = [int(i) for i in np.argsort(-keyword)[:20] if keyword[i] > 0]
-        merged = reciprocal_rank_fusion([dense_order, sparse_order])[:20]
-        candidates = [Hit(self.chunks[i], float(semantic[i]), 0.0) for i in merged]
-        ranked = rerank_hits(question, candidates, self.reranker)
+        keyword = np.asarray(self.bm25.get_scores(tokenize(question)), dtype=float)
+        if self.lean:
+            peak = float(keyword.max()) if keyword.size else 0.0
+            scale = peak if peak > 0 else 1.0
+            order = [int(i) for i in np.argsort(-keyword)[:20] if keyword[i] > 0]
+            ranked = [
+                Hit(self.chunks[i], float(keyword[i] / scale), float(keyword[i] / scale))
+                for i in order
+            ]
+        else:
+            vector = self.encoder.encode([question], normalize_embeddings=True)[0]
+            semantic = self.vectors @ vector
+            dense_order = np.argsort(-semantic)[:20].tolist()
+            sparse_order = [int(i) for i in np.argsort(-keyword)[:20] if keyword[i] > 0]
+            merged = reciprocal_rank_fusion([dense_order, sparse_order])[:20]
+            candidates = [Hit(self.chunks[i], float(semantic[i]), 0.0) for i in merged]
+            ranked = rerank_hits(question, candidates, self.reranker)
         # Diversify overlapping windows so top-5 measures five distinct source pages.
         seen, result = set(), []
         for hit in ranked:

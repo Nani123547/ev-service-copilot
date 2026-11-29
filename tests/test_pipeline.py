@@ -253,3 +253,10 @@ def test_api_busy_returns_retryable_error(monkeypatch):
         assert response.status_code == 429
     finally:
         inference_lock.release()
+
+def test_lean_retrieval_flag(monkeypatch):
+    from evcopilot import retrieval as R
+    monkeypatch.delenv("LEAN_RETRIEVAL", raising=False)
+    assert R.lean_retrieval_enabled() is False
+    monkeypatch.setenv("LEAN_RETRIEVAL", "1")
+    assert R.lean_retrieval_enabled() is True

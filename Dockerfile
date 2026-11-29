@@ -23,4 +23,5 @@ USER user
 RUN python scripts/download_data.py && python scripts/build_index.py
 ENV HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
 EXPOSE 7860
-CMD ["uvicorn", "evcopilot.api:app", "--host", "0.0.0.0", "--port", "7860"]
+# Render/Fly inject PORT; Hugging Face Spaces default remains 7860.
+CMD ["sh", "-c", "uvicorn evcopilot.api:app --host 0.0.0.0 --port ${PORT:-7860}"]
