@@ -104,12 +104,17 @@ Default `GROQ_MODEL`: **`openai/gpt-oss-20b`**. Verified on 2026-11-25 against G
 The older `llama-3.1-8b-instant` default is no longer available on the free tier.
 Model access and quotas can change; override `GROQ_MODEL` if necessary.
 
+For gpt-oss, the client sets `reasoning_format=hidden`, `reasoning_effort=low` (override with
+`GROQ_REASONING_EFFORT`), and `max_completion_tokens` default **4096** (`GROQ_MAX_TOKENS`).
+Reasoning tokens share that budget; a low cap yields empty content and retrieval-only mode.
+Excerpt selection uses Groq **strict JSON schema**, then local verbatim quote checks.
+
 The HTTP client makes at most three attempts on 408/429/5xx and transport failures,
 with bounded exponential backoff, jitter for HTTP retries, and capped `Retry-After`.
-Non-transient errors are not retried. Missing/invalid credentials, retired models,
-unavailable Groq and unverifiable output remain usable as retrieval-only results.
-Only the question and qualifying passages are sent to Groq; do not submit private information.
-Questions are not persisted by the application.
+Non-transient errors are not retried. Missing/invalid credentials, empty model output,
+unavailable Groq and unverifiable output remain usable as retrieval-only results with an
+explicit `generation_error` code in the JSON. Only the question and qualifying passages are
+sent to Groq; do not submit private information. Questions are not persisted by the application.
 
 ### Rebuild and evaluate
 
@@ -121,7 +126,7 @@ Questions are not persisted by the application.
 
 Tests use mocks for Groq and neural inference; they require no keys or model downloads.
 Evaluation requires the real pre-built index and models but **never calls Groq**.
-The final regression suite passed **41 tests**, Ruff passed, and browser JavaScript passed
+The final regression suite passed **44 tests**, Ruff passed, and browser JavaScript passed
 `node --check`. A real-model Microsoft Edge smoke test passed retrieval-only results,
 source expansion, the page-8 PDF, safe fallback and a 390px mobile layout without JS errors.
 To repeat it with Microsoft Edge installed, install `.[browser]` and run
@@ -147,7 +152,7 @@ flags and rebuild to restore the evaluated default corpus.
 ## API and layout
 
 - `POST /api/ask` with `{"question":"Why do EVs need less maintenance?"}`.
-- `GET /api/health` returns 200 when ready, otherwise 503.
+- `GET /api/health` returns 200 when ready (includes `retrieval_mode` and `groq_key_configured`), otherwise 503.
 - `GET /api/library` exposes the actual indexed sources and provenance.
 - `GET /api/documents/{document_id}` serves an allowlisted local PDF for page inspection.
 - `/docs` provides FastAPI's interactive API schema.

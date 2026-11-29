@@ -23,10 +23,15 @@ Free Render limits (as of platform docs): spins down after ~15 minutes idle (~1 
 3. Apply the Blueprint. Confirm plan **Free**.
 4. Open the service → **Environment**:
    - `LEAN_RETRIEVAL=1` (set by Blueprint)
-   - Optional secret **`GROQ_API_KEY`** from https://console.groq.com/keys
+   - **Required for verified excerpts:** secret **`GROQ_API_KEY`** from https://console.groq.com/keys
+     (Dashboard → Environment → Add `GROQ_API_KEY` → mark secret → Save). Without it the site
+     still searches documents but stays in **RETRIEVAL ONLY** mode.
    - Optional `GROQ_MODEL=openai/gpt-oss-20b`
+   - Optional `GROQ_MAX_TOKENS=4096` and `GROQ_REASONING_EFFORT=low` (defaults in app code;
+     needed so gpt-oss reasoning does not exhaust the completion budget and return empty JSON)
 5. Wait for the first Docker build (CPU Torch + index; can take **10–20+ minutes**). Watch Logs.
-6. Open the service URL → `/api/health` should return ready JSON with `retrieval_mode`.
+6. Open the service URL → `/api/health` should return ready JSON with `retrieval_mode` and
+   `groq_key_configured` (`true` only after the secret is set and the service has restarted).
 7. UI is at `/`. API docs at `/docs`.
 
 ### B. Manual Web Service
@@ -53,12 +58,22 @@ Unset `LEAN_RETRIEVAL` (or set `0`) and use at least **1 CPU / 2 GB** (`1c-2g`).
 
 ## Verify after deploy
 
-- `GET /api/health` → `status: ready` (and `retrieval_mode: bm25_lean` on free)
+- `GET /api/health` → `status: ready`, `retrieval_mode: bm25_lean` on free, and
+  `groq_key_configured: true` when the secret is present
 - Ask: “Why do all-electric vehicles require less maintenance?”
-- Without Groq: **RETRIEVAL ONLY** / passages
-- With Groq: grounded excerpts when evidence passes checks
+- Without Groq key: **RETRIEVAL ONLY** / passages and message about missing key
+- With Groq key: **VERIFIED EXCERPTS** (`mode: grounded`) when evidence passes checks
+- If key is set but answers stay retrieval-only, check the JSON field `generation_error`
+  (`invalid_key`, `empty_response`, `provider_error`, …) and Render logs
 - Out-of-scope torque/model question → **NOT FOUND** + safety note when applicable
 - First request after idle may wait while the free instance wakes
+
+### Common free-host failure: empty Groq JSON
+
+`openai/gpt-oss-20b` is a **reasoning** model. Completion tokens are shared with hidden
+reasoning. If `max_completion_tokens` is too low, Groq can return HTTP 200 with empty
+`message.content`. This app sets `reasoning_format=hidden`, `reasoning_effort=low`, and a
+4096-token default budget, and uses strict JSON schema for excerpt selection.
 
 ## Local Docker
 

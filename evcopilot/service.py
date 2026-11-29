@@ -74,11 +74,31 @@ class Copilot:
             return {**base, "mode": "grounded", "message": "Verified excerpts selected by Groq.",
                     "answer": sources, "sources": sources}
         except GenerationUnavailable as exc:
-            message = (
-                "No Groq key configured. Showing retrieved passages without a generated answer."
-                if str(exc) == "missing_key" else
-                "Answer generation is temporarily unavailable or could not be verified. "
-                "Showing retrieved passages instead; please try again later."
+            reason = str(exc)
+            messages = {
+                "missing_key": (
+                    "No Groq key configured. Showing retrieved passages without a generated answer."
+                ),
+                "invalid_key": (
+                    "Groq rejected the API key (401/403). Check GROQ_API_KEY on the host, then retry."
+                ),
+                "provider_error": (
+                    "Groq returned an error (model/quota/request). Showing retrieved passages instead."
+                ),
+                "provider_unreachable": (
+                    "Could not reach Groq. Showing retrieved passages instead; try again shortly."
+                ),
+                "empty_response": (
+                    "Groq returned an empty answer (often token budget). Showing retrieved passages."
+                ),
+                "unverified_response": (
+                    "Groq output could not be verified as exact quotes. Showing retrieved passages."
+                ),
+            }
+            message = messages.get(
+                reason,
+                "Answer generation is temporarily unavailable. Showing retrieved passages instead.",
             )
             return {**base, "mode": "retrieval_only", "message": message, "answer": [],
-                    "sources": [citation(h.chunk, h.chunk.text) for h in evidence]}
+                    "sources": [citation(h.chunk, h.chunk.text) for h in evidence],
+                    "generation_error": reason}

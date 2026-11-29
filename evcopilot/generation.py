@@ -34,6 +34,41 @@ def validate_selection(payload, hits):
     return result
 
 
+def _uses_reasoning(model: str) -> bool:
+    name = (model or "").lower()
+    return "gpt-oss" in name or "qwen3" in name or "qwq" in name or "deepseek-r1" in name
+
+
+def _excerpt_response_format():
+    # Strict schema keeps gpt-oss JSON reliable; still validate quotes locally.
+    return {
+        "type": "json_schema",
+        "json_schema": {
+            "name": "excerpts",
+            "strict": True,
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "excerpts": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "source_id": {"type": "string"},
+                                "quote": {"type": "string"},
+                            },
+                            "required": ["source_id", "quote"],
+                            "additionalProperties": False,
+                        },
+                    }
+                },
+                "required": ["excerpts"],
+                "additionalProperties": False,
+            },
+        },
+    }
+
+
 class GroqGenerator:
     def __init__(self, transport=None, sleep=time.sleep):
         self.transport = transport
@@ -43,11 +78,15 @@ class GroqGenerator:
         key = os.environ.get("GROQ_API_KEY")
         if not key:
             raise GenerationUnavailable("missing_key")
+        model = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
+        # Reasoning models spend completion budget on hidden chain-of-thought before JSON.
+        # Without enough max_completion_tokens (and reasoning_format != raw with JSON),
+        # Groq often returns HTTP 200 with empty message.content (finish_reason=length).
         body = {
-            "model": os.getenv("GROQ_MODEL", "openai/gpt-oss-20b"),
-            "temperature": 0.1, "max_completion_tokens": 1400,
-            "reasoning_effort": "low",
-            "response_format": {"type": "json_object"},
+            "model": model,
+            "temperature": 0.1,
+            "max_completion_tokens": int(os.getenv("GROQ_MAX_TOKENS", "4096")),
+            "response_format": _excerpt_response_format(),
             "messages": [
                 {"role": "system", "content": (
                     "You select evidence for an EV document search, not write repair advice. "
@@ -66,7 +105,10 @@ class GroqGenerator:
                 })},
             ],
         }
-        with httpx.Client(timeout=httpx.Timeout(25, connect=8),
+        if _uses_reasoning(model):
+            body["reasoning_effort"] = os.getenv("GROQ_REASONING_EFFORT", "low")
+            body["reasoning_format"] = "hidden"
+        with httpx.Client(timeout=httpx.Timeout(45, connect=10),
                           transport=self.transport) as client:
             for attempt in range(3):
                 try:
@@ -82,16 +124,26 @@ class GroqGenerator:
                             delay = 2 ** attempt
                         self.sleep(min(max(delay, 0), 8) + random.uniform(0, 0.25))
                         continue
+                    if response.status_code in (401, 403):
+                        raise GenerationUnavailable("invalid_key")
                     if response.is_error:
                         raise GenerationUnavailable("provider_error")
-                    payload = json.loads(response.json()["choices"][0]["message"]["content"])
+                    choice = response.json()["choices"][0]
+                    message = choice.get("message") or {}
+                    content = message.get("content") or ""
+                    if not str(content).strip():
+                        # length = reasoning ate the token budget; treat as empty.
+                        raise GenerationUnavailable("empty_response")
+                    payload = json.loads(content)
                     if payload == {"excerpts": []}:
                         return []
                     return validate_selection(payload, hits)
+                except GenerationUnavailable:
+                    raise
                 except httpx.RequestError:
                     if attempt == 2:
                         raise GenerationUnavailable("provider_unreachable") from None
                     self.sleep(2 ** attempt)
-                except (KeyError, IndexError, TypeError, ValueError):
+                except (KeyError, IndexError, TypeError, ValueError, json.JSONDecodeError):
                     raise GenerationUnavailable("unverified_response") from None
         raise GenerationUnavailable("provider_error")

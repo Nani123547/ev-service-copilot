@@ -18,6 +18,11 @@ services:
         value: "false"
       - key: GROQ_MODEL
         value: openai/gpt-oss-20b
+      - key: GROQ_MAX_TOKENS
+        value: "4096"
+      - key: GROQ_REASONING_EFFORT
+        value: low
       # Add in the dashboard as a secret (never commit the value):
+      # Without GROQ_API_KEY the UI works in retrieval-only mode (no verified excerpts).
       - key: GROQ_API_KEY
         sync: false

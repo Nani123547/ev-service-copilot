@@ -91,6 +91,7 @@ def test_missing_key_uses_retrieval_only(hit):
     result = Copilot(retriever).answer("Why less maintenance?")
     assert result["mode"] == "retrieval_only"
     assert result["answer"] == []
+    assert result["generation_error"] == "missing_key"
     assert result["sources"][0]["quote"] == TEXT
 
 
@@ -177,8 +178,34 @@ def test_provider_failure_has_friendly_passages(hit):
     generator.select.side_effect = GenerationUnavailable("provider_error")
     result = Copilot(retriever, generator).answer("Maintenance?")
     assert result["mode"] == "retrieval_only"
-    assert "temporarily unavailable" in result["message"]
+    assert "Groq returned an error" in result["message"]
+    assert result["generation_error"] == "provider_error"
     assert result["answer"] == []
+
+
+def test_missing_key_message_is_explicit(hit):
+    retriever, generator = Mock(), Mock()
+    retriever.search.return_value = [hit]
+    generator.select.side_effect = GenerationUnavailable("missing_key")
+    result = Copilot(retriever, generator).answer("Maintenance?")
+    assert result["mode"] == "retrieval_only"
+    assert result["generation_error"] == "missing_key"
+    assert "No Groq key" in result["message"]
+
+
+def test_empty_groq_content_is_empty_response(hit, monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "unit-test-not-a-real-key")
+    transport = httpx.MockTransport(lambda _: httpx.Response(
+        200,
+        json={
+            "choices": [{
+                "finish_reason": "length",
+                "message": {"content": ""},
+            }],
+        },
+    ))
+    with pytest.raises(GenerationUnavailable, match="empty_response"):
+        GroqGenerator(transport).select("Maintenance?", [hit])
 
 
 def test_provider_can_abstain(hit):
@@ -208,7 +235,9 @@ def test_api_ui_and_validation(monkeypatch, hit):
     client = TestClient(app)
     assert client.get("/").status_code == 200
     assert client.get("/style.css").status_code == 200
-    assert client.get("/api/health").status_code == 200
+    health = client.get("/api/health")
+    assert health.status_code == 200
+    assert health.json()["groq_key_configured"] is False
     assert client.get("/api/library").json() == {"sources": []}
     assert client.post("/api/ask", json={"question": "Test question?"}).status_code == 200
     assert client.post("/api/ask", json={"question": " " * 10}).status_code == 422

@@ -30,11 +30,17 @@ class Question(BaseModel):
 
 @app.get("/api/health")
 def health():
+    import os
+
     copilot = getattr(app.state, "copilot", None)
     if copilot is None:
         raise HTTPException(503, "Index or models unavailable. Run download_data and build_index.")
     mode = copilot.retriever.manifest.get("retrieval_mode", "hybrid")
-    return {"status": "ready", "retrieval_mode": mode}
+    return {
+        "status": "ready",
+        "retrieval_mode": mode,
+        "groq_key_configured": bool(os.environ.get("GROQ_API_KEY")),
+    }
 
 
 @app.post("/api/ask")
