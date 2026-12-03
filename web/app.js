@@ -83,3 +83,34 @@ form.addEventListener("submit", async event => {
     panel.setAttribute("aria-busy", "false");
   }
 });
+
+const ABOUT_KEY = "evcopilot.about.v1.seen";
+const aboutOverlay = document.querySelector("#about-overlay");
+const aboutOpen = document.querySelector("#about-open");
+const aboutClose = document.querySelector("#about-close");
+function openAbout() {
+  if (!aboutOverlay) return;
+  aboutOverlay.hidden = false;
+  document.body.classList.add("about-open");
+  aboutClose?.focus();
+}
+function closeAbout() {
+  if (!aboutOverlay) return;
+  aboutOverlay.hidden = true;
+  document.body.classList.remove("about-open");
+  try { localStorage.setItem(ABOUT_KEY, "1"); } catch (_) {}
+  aboutOpen?.focus();
+}
+aboutOpen?.addEventListener("click", openAbout);
+aboutClose?.addEventListener("click", closeAbout);
+aboutOverlay?.addEventListener("click", event => {
+  if (event.target === aboutOverlay) closeAbout();
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && aboutOverlay && !aboutOverlay.hidden) closeAbout();
+});
+try {
+  if (localStorage.getItem(ABOUT_KEY) !== "1") openAbout();
+} catch (_) {
+  openAbout();
+}

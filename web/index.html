@@ -9,9 +9,12 @@
   <script src="/app.js" defer></script>
 </head>
 <body>
-  <header class="shell header">
+<header class="shell header">
     <a class="brand" href="/" aria-label="EV Copilot home"><span class="brand-icon">EV</span> SERVICE COPILOT</a>
-    <span class="status"><span class="dot"></span> EVIDENCE, NOT GUESSWORK</span>
+    <div class="header-actions">
+      <button type="button" id="about-open" class="about-link">About this build</button>
+      <span class="status"><span class="dot"></span> EVIDENCE, NOT GUESSWORK</span>
+    </div>
   </header>
   <main class="shell">
     <section class="hero">
@@ -54,6 +57,52 @@
     <aside class="disclaimer"><span aria-hidden="true">ⓘ</span><p><strong>Informational only. Always follow the official manual and a certified technician.</strong><br>
       Not a diagnostic tool or emergency service. High-voltage, airbag, and damaged-battery work belongs with certified professionals.</p></aside>
   </main>
-  <footer class="shell"><span>EV SERVICE MANUAL COPILOT</span><span>Built by Koteswararao Kanaparthi · Software Engineer</span></footer>
+<footer class="shell"><span>EV SERVICE MANUAL COPILOT</span><span>Built by Koteswararao Kanaparthi · Software Engineer</span></footer>
+
+  <div id="about-overlay" class="about-overlay" hidden>
+    <div class="about-modal" role="dialog" aria-modal="true" aria-labelledby="about-title">
+      <div class="about-kicker">PROJECT BRIEF · FIRST BUILD</div>
+      <h2 id="about-title">EV Service Manual Copilot</h2>
+      <p class="about-byline">Built by <strong>Koteswararao Kanaparthi</strong> · Software Engineer</p>
+      <p class="about-lead">
+        An evidence-first assistant for public EV guidance. It searches an indexed document library,
+        returns page-cited excerpts, and only then composes a short grounded summary.
+        It is designed to show sources—not to invent repair advice.
+      </p>
+
+      <h3>What this project is</h3>
+      <ul>
+        <li>Document retrieval over a small public EV handbook corpus</li>
+        <li>Cited passages you can open by PDF page</li>
+        <li>Optional Groq-assisted summary that must stay faithful to retrieved text</li>
+        <li>Clear “not found” / limited-coverage responses when the library cannot support the question</li>
+      </ul>
+
+      <h3>What to expect from this first build</h3>
+      <ul>
+        <li>A working demo of search → confidence gate → verified excerpts → summary</li>
+        <li>Best results on general consumer topics: maintenance basics, range factors, home charging prep</li>
+        <li>Honest refusals for model-specific torque, wiring, live prices, and current law/recall status</li>
+        <li>A portfolio-quality pipeline you can inspect end-to-end—not a production service shop tool</li>
+      </ul>
+
+      <h3>Current limitations</h3>
+      <ul>
+        <li><strong>Corpus is old and small:</strong> primarily the DOE/NREL Plug-In EV Handbook for Consumers (February 2015)</li>
+        <li><strong>Not a service manual:</strong> no OEM procedures, no VIN-specific diagnostics, no live NHTSA recall lookup in the default index</li>
+        <li><strong>Free hosting constraints:</strong> lean BM25 retrieval on small free instances; hybrid neural re-ranking needs more RAM</li>
+        <li><strong>Groq is optional:</strong> if the key/model is unavailable, answers fall back to local extractive sentences from retrieved pages</li>
+        <li><strong>Informational only:</strong> always follow the official manual and a certified technician for real work</li>
+      </ul>
+
+      <p class="about-foot">
+        This first release is meant to demonstrate grounded retrieval and safe abstention.
+        Broader manuals and stronger live generation can come in later builds.
+      </p>
+      <div class="about-actions">
+        <button type="button" id="about-close" class="about-primary">Got it — continue</button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
